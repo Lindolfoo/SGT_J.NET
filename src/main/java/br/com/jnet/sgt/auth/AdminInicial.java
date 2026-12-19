@@ -6,11 +6,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Cria o primeiro administrador quando o banco ainda não tem nenhum. */
 @Component
+@Order(1)
 public class AdminInicial implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminInicial.class);
