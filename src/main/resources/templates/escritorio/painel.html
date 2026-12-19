@@ -16,18 +16,22 @@
 
     <section class="indicadores">
         <a class="indicador" th:href="@{/escritorio/ordens(status='ABERTA')}">
+            <span class="icone azul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>
             <div class="valor" th:text="${aguardando.totalElements}">0</div>
             <div class="rotulo">Aguardando técnico</div>
         </a>
         <a class="indicador" th:href="@{/escritorio/ordens(status='AGENDADA',dataDe=${hoje},dataAte=${hoje})}">
+            <span class="icone ciano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
             <div class="valor" th:text="${agendadasHoje}">0</div>
             <div class="rotulo">Agendadas para hoje</div>
         </a>
         <a class="indicador" th:href="@{/escritorio/ordens(status='EM_ANDAMENTO')}">
+            <span class="icone ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
             <div class="valor" th:text="${emAndamento}">0</div>
             <div class="rotulo">Em andamento agora</div>
         </a>
         <a class="indicador" href="#alertas" th:classappend="${alertasSinal.size() + estoqueBaixo.size() > 0} ? 'destaque'">
+            <span class="icone vermelho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg></span>
             <div class="valor" th:text="${alertasSinal.size() + estoqueBaixo.size()}">0</div>
             <div class="rotulo">Alertas</div>
         </a>
