@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -30,7 +31,10 @@ import java.util.List;
 @Transactional
 public class OrdemServicoService {
 
-    private static final EnumSet<StatusOrdem> STATUS_DA_AGENDA = EnumSet.of(StatusOrdem.AGENDADA, StatusOrdem.EM_ANDAMENTO);
+    /** A agenda mostra o que falta e o que já foi feito no dia. */
+    private static final EnumSet<StatusOrdem> STATUS_DA_AGENDA =
+            EnumSet.of(StatusOrdem.AGENDADA, StatusOrdem.EM_ANDAMENTO, StatusOrdem.CONCLUIDA);
+    private static final DateTimeFormatter DATA_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final OrdemServicoRepository ordens;
     private final HistoricoStatusRepository historicos;
@@ -68,7 +72,7 @@ public class OrdemServicoService {
         Tecnico tecnico = tecnicoService.obter(r.tecnicoId());
         ordem.agendar(tecnico, r.data(), r.periodo());
         String obs = (anterior == StatusOrdem.AGENDADA ? "Reagendada para " : "Agendada para ")
-                + tecnico.getNome() + " em " + r.data() + " (" + r.periodo() + ")";
+                + tecnico.getNome() + " em " + DATA_BR.format(r.data()) + ", " + r.periodo().getRotulo();
         registrar(ordem, anterior, quem, obs);
         return OrdemServicoResponse.de(ordem);
     }
