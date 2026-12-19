@@ -1,5 +1,6 @@
 package br.com.jnet.sgt.comum;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -30,6 +31,13 @@ public class TratadorDeErros {
     ProblemDetail conflito(OptimisticLockingFailureException e) {
         return problema(HttpStatus.CONFLICT, "Conflito de edição",
                 "O registro foi alterado por outra pessoa. Recarregue e tente de novo.");
+    }
+
+    /** Duas operações simultâneas tentaram criar o mesmo registro (ex.: mesmo número de série). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail integridade(DataIntegrityViolationException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito de gravação",
+                "A operação conflita com outra feita ao mesmo tempo. Recarregue e tente de novo.");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
