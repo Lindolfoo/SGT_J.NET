@@ -1,6 +1,6 @@
 package br.com.jnet.sgt.estoque;
 
-import br.com.jnet.sgt.TestcontainersConfig;
+import br.com.jnet.sgt.ApiITBase;
 import br.com.jnet.sgt.auth.Perfil;
 import br.com.jnet.sgt.auth.Usuario;
 import br.com.jnet.sgt.auth.UsuarioRepository;
@@ -13,8 +13,6 @@ import br.com.jnet.sgt.ordens.repositorio.TecnicoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -30,9 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * versionamento otimista do JPA (@Version), em vez de sobrescrever a primeira.
  * As transações são intercaladas de forma determinística com REQUIRES_NEW.
  */
-@SpringBootTest
-@Import(TestcontainersConfig.class)
-class ConcorrenciaEstoqueIT {
+class ConcorrenciaEstoqueIT extends ApiITBase {
 
     @Autowired PlatformTransactionManager txManager;
     @Autowired TipoItemRepository tipos;

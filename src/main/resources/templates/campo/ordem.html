@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('OS #' + ${o.id})}"></head>
+<body class="campo">
+<header th:replace="~{fragmentos :: topoCampo('OS #' + ${o.id})}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/campo/agenda(data=${o.dataAgendada})}">← Agenda</a></p>
+
+    <section class="cartao">
+        <div class="topo-os" style="display:flex;justify-content:space-between;align-items:center">
+            <span class="periodo" th:text="${o.tipo.rotulo} + ' · ' + ${o.periodo.rotulo}">Instalação</span>
+            <span th:replace="~{fragmentos :: status(${o.status})}"></span>
+        </div>
+        <h1 style="margin-top:.4rem" th:text="${o.clienteNome}">Cliente</h1>
+        <p class="suave" th:text="${o.clienteEndereco}">Endereço</p>
+        <p th:if="${o.descricao}" class="aviso info" th:text="${o.descricao}"></p>
+        <div class="atalhos">
+            <a th:with="link=${@fmt.linkMapa(o.clienteEndereco)}" th:href="${link}" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Rota</a>
+            <a th:with="link=${@fmt.linkTelefone(o.clienteTelefone)}" th:href="${link}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Ligar</a>
+            <a th:with="link=${@fmt.linkWhatsapp(o.clienteTelefone)}" th:href="${link}" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2.1-5.4A8.5 8.5 0 1121 11.5z"/></svg>WhatsApp</a>
+        </div>
+
+        <form th:if="${o.status.name() == 'AGENDADA'}" th:action="@{/campo/ordens/{id}/iniciar(id=${o.id})}" method="post">
+            <button class="botao grande" type="submit">Cheguei, iniciar atendimento</button>
+        </form>
+        <div class="aviso sucesso" th:if="${o.status.name() == 'CONCLUIDA'}" style="margin:0">Atendimento concluído.</div>
+    </section>
+
+    <th:block th:if="${checklist}">
+        <!-- CHECKLIST: salva sozinho a cada toque -->
+        <section class="cartao" id="checklist">
+            <div class="cartao-titulo">
+                <h2>1. Checklist</h2>
+                <span class="salvando" th:if="${o.status.name() == 'EM_ANDAMENTO'}">salva automaticamente</span>
+            </div>
+            <form th:action="@{/campo/ordens/{id}/checklist(id=${o.id})}" method="post"
+                  th:attr="hx-post=@{/campo/ordens/{id}/checklist(id=${o.id})}"
+                  hx-trigger="change delay:250ms" hx-target="#pendencias" hx-swap="outerHTML" hx-indicator=".salvando">
+                <fieldset th:disabled="${o.status.name() != 'EM_ANDAMENTO'}" style="border:0;padding:0;margin:0">
+                    <label class="item-check" th:each="i : ${checklist.itens}">
+                        <input type="checkbox" name="itensMarcados" th:value="${i.itemId}" th:checked="${i.marcado}">
+                        <span th:text="${i.descricao}">Item</span>
+                        <span class="opcional" th:unless="${i.obrigatorio}">opcional</span>
+                    </label>
+
+                    <div class="linha-form" style="margin-top:1rem" th:if="${checklist.exigeMedicoes}">
+                        <div class="campo-form">
+                            <label for="sinal">Sinal óptico (dBm)</label>
+                            <input id="sinal" name="sinalOpticoDbm" type="number" inputmode="decimal" step="0.01" min="-50" max="10"
+                                   th:value="${checklist.sinalOpticoDbm}" placeholder="-19,5">
+                            <div class="dica" th:text="'Aceito de ' + ${@fmt.numero(checklist.faixaMinimaDbm)} + ' a ' + ${@fmt.numero(checklist.faixaMaximaDbm)} + ' dBm'"></div>
+                        </div>
+                        <div class="campo-form">
+                            <label for="vel">Velocidade testada (Mbps)</label>
+                            <input id="vel" name="velocidadeMbps" type="number" inputmode="decimal" step="0.1" min="0"
+                                   th:value="${checklist.velocidadeMbps}" placeholder="600">
+                        </div>
+                    </div>
+                    <div class="campo-form">
+                        <label for="nomeCliente">Nome de quem acompanhou o atendimento</label>
+                        <input id="nomeCliente" name="nomeCliente" maxlength="120" th:value="${checklist.nomeCliente}" autocomplete="off">
+                    </div>
+                    <noscript><button class="botao secundario" type="submit">Salvar checklist</button></noscript>
+                </fieldset>
+            </form>
+        </section>
+
+        <!-- FOTOS -->
+        <section class="cartao" id="fotos">
+            <h2>2. Fotos</h2>
+            <p class="suave pequeno" th:if="${o.status.name() == 'EM_ANDAMENTO'}">Tire pelo menos uma foto do serviço: CTO, ponto de terminação ou equipamento instalado.</p>
+            <div id="galeria" th:fragment="galeria">
+                <div class="galeria" th:unless="${fotos.isEmpty()}">
+                    <figure th:each="f : ${fotos}">
+                        <a th:href="@{/fotos/{o}/{f}(o=${o.id},f=${f.id})}" target="_blank">
+                            <img th:src="@{/fotos/{o}/{f}(o=${o.id},f=${f.id})}" loading="lazy" th:alt="${f.tipo.rotulo}">
+                        </a>
+                        <figcaption th:text="${f.tipo.rotulo}"></figcaption>
+                        <form th:if="${o.status.name() == 'EM_ANDAMENTO'}" th:action="@{/campo/ordens/{o}/fotos/{f}/remover(o=${o.id},f=${f.id})}" method="post"
+                              onsubmit="return confirm('Apagar esta foto?')">
+                            <button type="submit" title="Apagar foto" aria-label="Apagar foto">×</button>
+                        </form>
+                    </figure>
+                </div>
+                <p class="vazio" th:if="${fotos.isEmpty()}">Nenhuma foto ainda.</p>
+            </div>
+            <form th:if="${o.status.name() == 'EM_ANDAMENTO'}" class="envio-foto" th:action="@{/campo/ordens/{id}/fotos(id=${o.id})}"
+                  method="post" enctype="multipart/form-data" data-alvo="#galeria">
+                <div>
+                    <label for="tipoFoto">Tipo da foto</label>
+                    <select id="tipoFoto" name="tipo">
+                        <option th:each="t : ${tiposFoto}" th:value="${t}" th:text="${t.rotulo}"></option>
+                    </select>
+                </div>
+                <label class="botao" data-botao-foto style="margin:0">
+                    📷 Tirar foto
+                    <input type="file" name="arquivo" accept="image/*" capture="environment" data-envio-foto>
+                </label>
+                <span class="suave pequeno" data-status style="grid-column:1/-1"></span>
+            </form>
+        </section>
+
+        <!-- CONCLUSÃO -->
+        <section class="cartao" th:if="${o.status.name() == 'EM_ANDAMENTO'}">
+            <h2>3. Concluir</h2>
+            <form th:action="@{/campo/ordens/{id}/concluir(id=${o.id})}" method="post">
+                <div class="campo-form" th:unless="${meuEstoque.equipamentos.isEmpty()}">
+                    <label>Equipamentos instalados neste cliente</label>
+                    <label class="item-check" th:each="e : ${meuEstoque.equipamentos}">
+                        <input type="checkbox" name="equipamentos" th:value="${e.numeroSerie}">
+                        <span><span th:text="${e.tipoItem}"></span> <span class="mono suave" th:text="${e.numeroSerie}"></span></span>
+                    </label>
+                </div>
+                <div class="campo-form" th:unless="${meuEstoque.materiais.isEmpty()}">
+                    <label>Materiais usados</label>
+                    <div class="linha-form">
+                        <div th:each="m : ${meuEstoque.materiais}">
+                            <label class="pequeno" style="font-weight:500" th:for="'mat' + ${m.tipoItemId}"
+                                   th:text="${m.nome} + ' (' + ${m.unidade} + ', tem ' + ${@fmt.numero(m.quantidade)} + ')'"></label>
+                            <input th:id="'mat' + ${m.tipoItemId}" th:name="'material[' + ${m.tipoItemId} + ']'" type="number"
+                                   inputmode="decimal" min="0" step="0.01" th:max="${m.quantidade}" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pendencias" th:fragment="pendencias" hx-trigger="foto-enviada from:body"
+                     th:attr="hx-get=@{/campo/ordens/{id}/pendencias(id=${checklist.ordemId})}" hx-swap="outerHTML">
+                    <div class="pendencias pronto" th:if="${checklist.podeConcluir}">✓ Tudo certo para concluir.
+                        <span th:if="${checklist.sinalForaDaFaixa}" class="badge alerta">sinal fora da faixa: o escritório será avisado</span>
+                    </div>
+                    <div class="pendencias falta" th:unless="${checklist.podeConcluir}">
+                        <strong>Antes de concluir, falta:</strong>
+                        <ul><li th:each="p : ${checklist.pendencias}" th:text="${p}"></li></ul>
+                    </div>
+                </div>
+
+                <button class="botao grande sucesso" type="submit" onclick="return confirm('Concluir este atendimento?')">Concluir atendimento</button>
+            </form>
+        </section>
+    </th:block>
+</main>
+<nav th:replace="~{fragmentos :: abasCampo('agenda')}"></nav>
+</body>
+</html>

@@ -4,13 +4,29 @@ Sistema web em Java e Spring Boot para organizar o trabalho técnico de um prove
 
 A especificação completa está em [docs/especificacao.md](docs/especificacao.md).
 
+## Como o sistema funciona
+
+O trabalho passa por três pessoas, e cada uma tem a própria tela:
+
+1. **O escritório abre e distribui** (computador). Cadastra o cliente, abre a ordem dizendo o que precisa ser feito e escolhe técnico, dia e período. O painel mostra o dia inteiro: quem está onde, o que está atrasado, alertas de sinal e de estoque.
+2. **O técnico executa e registra** (celular). Vê a agenda do dia, abre o endereço no mapa e liga ou manda WhatsApp com um toque. No cliente, toca em "Cheguei", marca o checklist (que salva sozinho), mede o sinal e a velocidade, tira as fotos e informa o que instalou e gastou. O sistema só deixa concluir quando não falta nada.
+3. **O gestor acompanha.** Ao concluir, tudo aparece na hora para o escritório: checklist, fotos, sinal e equipamentos. O estoque baixa sozinho, a ONU passa a constar como instalada naquele cliente e um sinal ruim vira alerta no painel.
+
+| Escritório: painel do dia | Técnico: agenda no celular |
+|---|---|
+| ![Painel do escritório](docs/telas/painel-escritorio.png) | ![Agenda do técnico](docs/telas/agenda-tecnico.png) |
+
+| Escritório: ordem concluída | Técnico: checklist e fotos |
+|---|---|
+| ![Ordem concluída](docs/telas/ordem-escritorio.png) | ![Checklist do técnico](docs/telas/checklist-tecnico.png) |
+
 ## Situação
 
 | Parte | Situação |
 |---|---|
 | Base (Spring Boot, Flyway, JWT, OpenAPI, Docker, CI) | Pronta |
 | Módulo 1: ordens de serviço e agenda (API REST) | Pronto |
-| Módulo 1: telas Thymeleaf + HTMX | A fazer |
+| Telas do escritório e do técnico (Thymeleaf + HTMX) | Pronto |
 | Módulo 2: estoque de equipamentos (API REST) | Pronto |
 | Módulo 3: checklist de instalação e fotos (API REST) | Pronto |
 | Landing page | A fazer |
@@ -30,6 +46,7 @@ br.com.jnet.sgt
 ├── config      segurança e OpenAPI
 ├── ordens      Módulo 1: clientes, técnicos, ordens de serviço, histórico de status
 ├── estoque     Módulo 2: tipos de item, equipamentos, saldos e movimentações
+├── web         telas: escritório (/escritorio) e técnico no celular (/campo)
 ├── checklist   Módulo 3: modelos de checklist, preenchimento, fotos (S3) e alertas de sinal
 └── demo        dados fictícios para demonstração (perfil "demo")
 ```
@@ -51,6 +68,14 @@ Uma ordem concluída não volta a Aberta. A reabertura cria uma nova ordem ligad
 - Materiais têm saldo por lugar em `saldo_material`, alterado só junto com uma movimentação. O teste de integração confere que esse saldo é igual ao recalculado a partir das movimentações.
 - `@Version` (lock otimista) em `Equipamento` e `SaldoMaterial`: de duas saídas simultâneas do mesmo item, a segunda recebe HTTP 409. Veja `ConcorrenciaEstoqueIT`.
 - Os módulos se comunicam por evento. Ao concluir uma ordem, o Módulo 1 publica `OrdemConcluidaEvent`, e o estoque dá baixa no que foi instalado, retirado e gasto. O ouvinte é síncrono e roda na mesma transação: se a baixa falhar, a ordem não é concluída.
+
+### Telas
+
+- Thymeleaf renderiza as páginas no servidor, com os mesmos serviços da API. Não há front-end separado nem build de JavaScript.
+- HTMX atualiza só um trecho da página: os filtros de ordens, a busca de clientes e o checklist que salva a cada toque e atualiza o quadro "falta para concluir".
+- Duas cadeias do Spring Security: a API usa JWT sem sessão; as telas usam login por formulário, sessão e proteção CSRF.
+- No celular, a foto é reduzida pelo próprio navegador antes do envio, para economizar dados móveis. O servidor comprime de novo.
+- Erros de regra de negócio voltam para a mesma página, com a mensagem num aviso vermelho.
 
 ### Checklist
 
@@ -81,11 +106,12 @@ Para subir com dados fictícios de demonstração, use o perfil `demo`:
 SPRING_PROFILES_ACTIVE=demo docker compose --profile app up --build
 ```
 
-- API: http://localhost:8080
+- Sistema (telas): http://localhost:8080. Entre como administrador para ver o escritório, ou como técnico para ver o celular.
+- API: http://localhost:8080/api
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Na primeira subida é criado o administrador `admin@jnet.local` com a senha `admin123`. Para mudar, use as variáveis `ADMIN_EMAIL` e `ADMIN_SENHA`. Em produção, defina também `JWT_SECRET`.
 
-## Roteiro de teste pelo Swagger (perfil demo)
+## Roteiro de teste da API pelo Swagger (perfil demo)
 
 1. Abra o Swagger UI e chame `POST /api/auth/login` com `{"email":"admin@jnet.local","senha":"admin123"}`.
 2. Copie o `token`, clique em **Authorize** (cadeado) e cole.

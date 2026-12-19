@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${c.nome})}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('clientes')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/escritorio/clientes}">← Clientes</a></p>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 th:text="${c.nome}">Cliente</h1>
+            <p class="suave" style="margin:0" th:text="${c.plano} + ' · ' + ${c.endereco}"></p>
+        </div>
+        <a class="botao" th:href="@{/escritorio/ordens/nova(clienteId=${c.id})}">+ Nova ordem para este cliente</a>
+    </div>
+
+    <div class="grade grade-2">
+        <div>
+            <section class="cartao">
+                <h2>Histórico de atendimentos</h2>
+                <ol class="linha-tempo" th:unless="${ordens.isEmpty()}">
+                    <li th:each="o : ${ordens}">
+                        <a th:href="@{/escritorio/ordens/{id}(id=${o.id})}"><strong th:text="${o.tipo.rotulo} + ' #' + ${o.id}"></strong></a>
+                        <span th:replace="~{fragmentos :: status(${o.status})}"></span>
+                        <div class="quando" th:text="'Aberta em ' + ${@fmt.dataHora(o.criadoEm)} + (${o.tecnicoNome} ? ' · ' + ${o.tecnicoNome} : '')"></div>
+                        <div class="pequeno" th:if="${o.descricao}" th:text="${o.descricao}"></div>
+                    </li>
+                </ol>
+                <p class="vazio" th:if="${ordens.isEmpty()}">Nenhum atendimento ainda.</p>
+            </section>
+            <section class="cartao">
+                <h2>Equipamentos instalados</h2>
+                <ul class="lista" th:unless="${equipamentos.isEmpty()}">
+                    <li th:each="e : ${equipamentos}">
+                        <span><strong th:text="${e.tipoItem}"></strong> <a class="mono" th:href="@{/escritorio/estoque/equipamentos/{s}(s=${e.numeroSerie})}" th:text="${e.numeroSerie}"></a></span>
+                        <span class="badge" th:text="${e.estado.rotulo}"></span>
+                    </li>
+                </ul>
+                <p class="vazio" th:if="${equipamentos.isEmpty()}">Nenhum equipamento no cliente.</p>
+            </section>
+        </div>
+        <aside class="cartao">
+            <h2>Dados do cliente</h2>
+            <p>
+                <a class="botao secundario pequeno" th:with="link=${@fmt.linkTelefone(c.telefone)}" th:href="${link}">Ligar</a>
+                <a class="botao secundario pequeno" th:with="link=${@fmt.linkWhatsapp(c.telefone)}" th:href="${link}" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="botao secundario pequeno" th:with="link=${@fmt.linkMapa(c.endereco)}" th:href="${link}" target="_blank" rel="noopener">Mapa</a>
+            </p>
+            <form th:action="@{/escritorio/clientes/{id}(id=${c.id})}" method="post">
+                <div class="campo-form"><label for="n">Nome</label><input id="n" name="nome" th:value="${c.nome}" required maxlength="120"></div>
+                <div class="campo-form"><label for="e">Endereço</label><input id="e" name="endereco" th:value="${c.endereco}" required maxlength="255"></div>
+                <div class="campo-form"><label for="t">Telefone</label><input id="t" name="telefone" type="tel" th:value="${c.telefone}" required maxlength="30"></div>
+                <div class="campo-form"><label for="p">Plano</label><input id="p" name="plano" th:value="${c.plano}" required maxlength="60"></div>
+                <button class="botao secundario" style="width:100%" type="submit">Salvar alterações</button>
+            </form>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

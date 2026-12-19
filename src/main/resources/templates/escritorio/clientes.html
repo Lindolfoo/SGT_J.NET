@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Clientes')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('clientes')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <div class="cabecalho-pagina"><h1>Clientes</h1></div>
+
+    <div class="grade grade-2">
+        <section class="cartao">
+            <input type="search" name="nome" th:value="${nome}" placeholder="Buscar pelo nome…" aria-label="Buscar cliente"
+                   hx-get="/escritorio/clientes" hx-trigger="input changed delay:300ms, search" hx-target="#tabela"
+                   hx-swap="outerHTML" hx-push-url="true" style="margin-bottom:1rem">
+            <div id="tabela" th:fragment="tabela">
+                <div class="tabela-rolagem" th:unless="${pagina.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Nome</th><th>Endereço</th><th>Telefone</th><th>Plano</th></tr></thead>
+                        <tbody>
+                        <tr class="clicavel" th:each="c : ${pagina.content}" th:attr="data-href=@{/escritorio/clientes/{id}(id=${c.id})}">
+                            <td><a th:href="@{/escritorio/clientes/{id}(id=${c.id})}" th:text="${c.nome}"></a></td>
+                            <td class="suave" th:text="${c.endereco}"></td>
+                            <td th:text="${c.telefone}"></td>
+                            <td th:text="${c.plano}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vazio" th:if="${pagina.isEmpty()}">Nenhum cliente encontrado.</p>
+                <p class="suave pequeno" th:if="${pagina.totalPages > 1}" th:text="'Mostrando ' + ${pagina.numberOfElements} + ' de ' + ${pagina.totalElements} + '. Use a busca para achar os demais.'"></p>
+            </div>
+        </section>
+
+        <aside class="cartao">
+            <h2>Novo cliente</h2>
+            <form th:action="@{/escritorio/clientes}" method="post">
+                <div class="campo-form"><label for="n">Nome</label><input id="n" name="nome" required maxlength="120"></div>
+                <div class="campo-form"><label for="e">Endereço completo</label><input id="e" name="endereco" required maxlength="255" placeholder="Rua, número - bairro"></div>
+                <div class="campo-form"><label for="t">Telefone / WhatsApp</label><input id="t" name="telefone" type="tel" required maxlength="30" placeholder="(11) 99999-0000"></div>
+                <div class="campo-form"><label for="p">Plano</label><input id="p" name="plano" required maxlength="60" placeholder="600 Mega"></div>
+                <button class="botao" style="width:100%" type="submit">Cadastrar cliente</button>
+            </form>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

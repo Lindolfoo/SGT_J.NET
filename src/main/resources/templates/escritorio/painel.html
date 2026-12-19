@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Painel')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('painel')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+
+    <div class="cabecalho-pagina">
+        <div>
+            <h1><span th:text="${@fmt.saudacao()}">Bom dia</span>, <span th:text="${#authentication.principal.primeiroNome()}">Admin</span></h1>
+            <p class="suave" style="margin:0" th:text="${#strings.capitalize(@fmt.diaPorExtenso(hoje))}">quinta-feira</p>
+        </div>
+        <a class="botao" th:href="@{/escritorio/ordens/nova}">+ Nova ordem</a>
+    </div>
+
+    <section class="indicadores">
+        <a class="indicador" th:href="@{/escritorio/ordens(status='ABERTA')}">
+            <div class="valor" th:text="${aguardando.totalElements}">0</div>
+            <div class="rotulo">Aguardando técnico</div>
+        </a>
+        <a class="indicador" th:href="@{/escritorio/ordens(status='AGENDADA',dataDe=${hoje},dataAte=${hoje})}">
+            <div class="valor" th:text="${agendadasHoje}">0</div>
+            <div class="rotulo">Agendadas para hoje</div>
+        </a>
+        <a class="indicador" th:href="@{/escritorio/ordens(status='EM_ANDAMENTO')}">
+            <div class="valor" th:text="${emAndamento}">0</div>
+            <div class="rotulo">Em andamento agora</div>
+        </a>
+        <a class="indicador" href="#alertas" th:classappend="${alertasSinal.size() + estoqueBaixo.size() > 0} ? 'destaque'">
+            <div class="valor" th:text="${alertasSinal.size() + estoqueBaixo.size()}">0</div>
+            <div class="rotulo">Alertas</div>
+        </a>
+    </section>
+
+    <div class="grade grade-2">
+        <div>
+            <section class="cartao">
+                <div class="cartao-titulo">
+                    <h2>Agenda de hoje</h2>
+                    <a class="pequeno" th:href="@{/escritorio/ordens(dataDe=${hoje},dataAte=${hoje})}">ver em lista</a>
+                </div>
+                <div class="colunas-agenda" th:unless="${agendaPorTecnico.isEmpty()}">
+                    <div class="coluna-agenda" th:each="grupo : ${agendaPorTecnico}">
+                        <h3><span th:replace="~{fragmentos :: avatar(${grupo.key})}"></span>
+                            <span th:text="${grupo.key}">Técnico</span>
+                            <span class="suave pequeno" th:text="'· ' + ${grupo.value.size()}"></span></h3>
+                        <a class="mini-os" th:each="o : ${grupo.value}" th:classappend="${o.status.name()}"
+                           th:href="@{/escritorio/ordens/{id}(id=${o.id})}">
+                            <div class="linha1">
+                                <span th:text="${o.periodo.rotulo} + ' · ' + ${o.tipo.rotulo}">Manhã</span>
+                                <span th:replace="~{fragmentos :: status(${o.status})}"></span>
+                            </div>
+                            <div class="cliente" th:text="${o.clienteNome}">Cliente</div>
+                            <div class="suave pequeno" th:text="${o.clienteEndereco}">Endereço</div>
+                        </a>
+                    </div>
+                </div>
+                <p class="vazio" th:if="${agendaPorTecnico.isEmpty()}">Nenhuma ordem agendada para hoje.</p>
+            </section>
+
+            <section class="cartao">
+                <div class="cartao-titulo">
+                    <h2>Aguardando técnico</h2>
+                    <a class="pequeno" th:href="@{/escritorio/ordens(status='ABERTA')}">ver todas</a>
+                </div>
+                <ul class="lista" th:unless="${aguardando.isEmpty()}">
+                    <li th:each="o : ${aguardando.content}">
+                        <div>
+                            <strong th:text="${o.clienteNome}">Cliente</strong>
+                            <div class="suave pequeno" th:text="'#' + ${o.id} + ' · ' + ${o.tipo.rotulo} + ' · aberta em ' + ${@fmt.dataHora(o.criadoEm)}"></div>
+                        </div>
+                        <a class="botao pequeno" th:href="@{/escritorio/ordens/{id}(id=${o.id})}">Agendar</a>
+                    </li>
+                </ul>
+                <p class="vazio" th:if="${aguardando.isEmpty()}">Todas as ordens já têm técnico. 👍</p>
+            </section>
+        </div>
+
+        <aside id="alertas">
+            <section class="cartao">
+                <h2>Sinal fora da faixa</h2>
+                <ul class="lista" th:unless="${alertasSinal.isEmpty()}">
+                    <li th:each="a : ${alertasSinal}">
+                        <div>
+                            <a th:href="@{/escritorio/ordens/{id}(id=${a.ordemId})}"><strong th:text="${a.clienteNome}">Cliente</strong></a>
+                            <div class="pequeno">
+                                <span class="badge alerta" th:text="${@fmt.numero(a.sinalMedidoDbm)} + ' dBm'">-28 dBm</span>
+                                <span class="suave" th:text="'aceito de ' + ${@fmt.numero(a.minimoDbm)} + ' a ' + ${@fmt.numero(a.maximoDbm)}"></span>
+                            </div>
+                            <div class="suave pequeno" th:text="'OS #' + ${a.ordemId} + ' · ' + ${a.tecnicoNome}"></div>
+                        </div>
+                        <form th:action="@{/escritorio/alertas/{id}/lido(id=${a.id})}" method="post">
+                            <button class="botao secundario pequeno" type="submit" title="Marcar como visto">Visto</button>
+                        </form>
+                    </li>
+                </ul>
+                <p class="vazio" th:if="${alertasSinal.isEmpty()}">Nenhum alerta de sinal.</p>
+            </section>
+
+            <section class="cartao">
+                <h2>Estoque baixo</h2>
+                <ul class="lista" th:unless="${estoqueBaixo.isEmpty()}">
+                    <li th:each="s : ${estoqueBaixo}">
+                        <div>
+                            <strong th:text="${s.nome}">Item</strong>
+                            <div class="suave pequeno" th:text="${@fmt.numero(s.almoxarifado)} + ' ' + ${s.unidade} + ' no almoxarifado (mínimo ' + ${@fmt.numero(s.estoqueMinimo)} + ')'"></div>
+                        </div>
+                        <span class="badge alerta">Repor</span>
+                    </li>
+                </ul>
+                <p class="vazio" th:if="${estoqueBaixo.isEmpty()}">Estoque em dia.</p>
+                <a class="botao secundario" style="width:100%;margin-top:.5rem" th:href="@{/escritorio/estoque}">Ir para o estoque</a>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

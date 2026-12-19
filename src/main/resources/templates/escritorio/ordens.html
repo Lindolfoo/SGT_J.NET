@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ordens de serviço')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('ordens')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1>Ordens de serviço</h1>
+            <p class="suave" style="margin:0">Use os filtros: a lista atualiza sozinha.</p>
+        </div>
+        <a class="botao" th:href="@{/escritorio/ordens/nova}">+ Nova ordem</a>
+    </div>
+
+    <section class="cartao">
+        <form class="filtros" th:action="@{/escritorio/ordens}" method="get"
+              hx-get="/escritorio/ordens" hx-target="#tabela" hx-swap="outerHTML" hx-push-url="true"
+              hx-trigger="change, submit">
+            <div>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">Todos</option>
+                    <option th:each="s : ${statusTodos}" th:value="${s}" th:text="${s.rotulo}"
+                            th:selected="${filtro.status == s}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo">
+                    <option value="">Todos</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}" th:selected="${filtro.tipo == t}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="tecnicoId">Técnico</label>
+                <select id="tecnicoId" name="tecnicoId">
+                    <option value="">Todos</option>
+                    <option th:each="t : ${tecnicos}" th:value="${t.id}" th:text="${t.nome}" th:selected="${filtro.tecnicoId == t.id}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="dataDe">Agendada de</label>
+                <input id="dataDe" name="dataDe" type="date" th:value="${filtro.dataDe}">
+            </div>
+            <div>
+                <label for="dataAte">até</label>
+                <input id="dataAte" name="dataAte" type="date" th:value="${filtro.dataAte}">
+            </div>
+            <input type="hidden" name="clienteId" th:value="${filtro.clienteId}">
+        </form>
+
+        <div id="tabela" th:fragment="tabela">
+            <div class="tabela-rolagem" th:unless="${pagina.isEmpty()}">
+                <table>
+                    <thead><tr><th>#</th><th>Cliente</th><th>Tipo</th><th>Status</th><th>Técnico</th><th>Agendada</th><th>Aberta em</th></tr></thead>
+                    <tbody>
+                    <tr class="clicavel" th:each="o : ${pagina.content}" th:attr="data-href=@{/escritorio/ordens/{id}(id=${o.id})}">
+                        <td><a th:href="@{/escritorio/ordens/{id}(id=${o.id})}" th:text="${o.id}">1</a></td>
+                        <td><strong th:text="${o.clienteNome}">Cliente</strong><div class="suave pequeno" th:text="${o.clienteEndereco}"></div></td>
+                        <td th:text="${o.tipo.rotulo}">Tipo</td>
+                        <td><span th:replace="~{fragmentos :: status(${o.status})}"></span></td>
+                        <td th:text="${o.tecnicoNome} ?: '—'">Técnico</td>
+                        <td><span th:text="${@fmt.diaRelativo(o.dataAgendada)}"></span>
+                            <span class="suave pequeno" th:if="${o.periodo}" th:text="${o.periodo.rotulo}"></span></td>
+                        <td class="suave pequeno" th:text="${@fmt.dataHora(o.criadoEm)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="vazio" th:if="${pagina.isEmpty()}">Nenhuma ordem encontrada com esses filtros.</p>
+            <div class="paginacao" th:if="${pagina.totalPages > 1}">
+                <span class="suave" th:text="${pagina.totalElements} + ' ordens · página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}"></span>
+                <a class="botao secundario pequeno" th:if="${pagina.hasPrevious()}"
+                   th:href="@{/escritorio/ordens(page=${pagina.number - 1},status=${filtro.status},tipo=${filtro.tipo},tecnicoId=${filtro.tecnicoId},clienteId=${filtro.clienteId},dataDe=${filtro.dataDe},dataAte=${filtro.dataAte})}">Anterior</a>
+                <a class="botao secundario pequeno" th:if="${pagina.hasNext()}"
+                   th:href="@{/escritorio/ordens(page=${pagina.number + 1},status=${filtro.status},tipo=${filtro.tipo},tecnicoId=${filtro.tecnicoId},clienteId=${filtro.clienteId},dataDe=${filtro.dataDe},dataAte=${filtro.dataAte})}">Próxima</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

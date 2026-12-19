@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${e.numeroSerie})}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('estoque')}"></header>
+<main class="conteudo" style="max-width:860px">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/escritorio/estoque}">← Estoque</a></p>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 class="mono" th:text="${e.numeroSerie}">SN</h1>
+            <p class="suave" style="margin:0" th:text="${e.tipoItem}"></p>
+        </div>
+        <span class="badge" th:classappend="${e.estado.name() == 'DEFEITO'} ? 'alerta' : 'ok'" th:text="${e.estado.rotulo}"></span>
+    </div>
+
+    <section class="cartao">
+        <h2>Onde está agora</h2>
+        <p style="font-size:1.1rem">
+            <strong th:text="${e.local.rotulo}"></strong>
+            <span th:if="${e.tecnicoNome}" th:text="': ' + ${e.tecnicoNome}"></span>
+            <span th:if="${e.clienteNome}">: <a th:href="@{/escritorio/clientes/{id}(id=${e.clienteId})}" th:text="${e.clienteNome}"></a></span>
+        </p>
+        <details class="acao" th:if="${e.local.name() == 'CLIENTE'}">
+            <summary>Registrar retirada do cliente</summary>
+            <div>
+                <form th:action="@{/escritorio/estoque/equipamentos/{s}/retirada(s=${e.numeroSerie})}" method="post">
+                    <div class="campo-form">
+                        <label>Como o equipamento voltou?</label>
+                        <label class="item-check" th:each="est : ${estados}">
+                            <input type="radio" name="estado" th:value="${est}" required> <span th:text="${est.rotulo}"></span>
+                        </label>
+                    </div>
+                    <div class="campo-form"><label for="obs">Observação</label><input id="obs" name="observacao" maxlength="500"></div>
+                    <button class="botao" type="submit">Voltar para o almoxarifado</button>
+                </form>
+            </div>
+        </details>
+    </section>
+
+    <section class="cartao">
+        <h2>Caminho do equipamento</h2>
+        <ol class="linha-tempo">
+            <li th:each="m : ${rastreio}">
+                <strong th:text="${m.tipo.rotulo}"></strong>
+                <span th:text="': ' + ${m.origem} + ' → ' + ${m.destino}"></span>
+                <a th:if="${m.ordemServicoId}" th:href="@{/escritorio/ordens/{id}(id=${m.ordemServicoId})}" th:text="' (OS #' + ${m.ordemServicoId} + ')'"></a>
+                <div class="quando" th:text="${@fmt.dataHora(m.criadoEm)} + ' · ' + ${m.usuario}"></div>
+                <div class="pequeno" th:if="${m.observacao}" th:text="${m.observacao}"></div>
+            </li>
+        </ol>
+    </section>
+</main>
+</body>
+</html>

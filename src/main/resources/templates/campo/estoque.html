@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Meu estoque')}"></head>
+<body class="campo">
+<header th:replace="~{fragmentos :: topoCampo('Meu estoque')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <section class="cartao">
+        <h2>Equipamentos comigo</h2>
+        <ul class="lista" th:unless="${estoque.equipamentos.isEmpty()}">
+            <li th:each="e : ${estoque.equipamentos}">
+                <span th:text="${e.tipoItem}"></span>
+                <span class="mono" th:text="${e.numeroSerie}"></span>
+            </li>
+        </ul>
+        <p class="vazio" th:if="${estoque.equipamentos.isEmpty()}">Nenhum equipamento com você.</p>
+    </section>
+    <section class="cartao">
+        <h2>Materiais</h2>
+        <ul class="lista" th:unless="${estoque.materiais.isEmpty()}">
+            <li th:each="m : ${estoque.materiais}">
+                <span th:text="${m.nome}"></span>
+                <strong th:text="${@fmt.numero(m.quantidade)} + ' ' + ${m.unidade}"></strong>
+            </li>
+        </ul>
+        <p class="vazio" th:if="${estoque.materiais.isEmpty()}">Nenhum material com você.</p>
+    </section>
+    <p class="suave pequeno">Precisa de mais material? Peça ao escritório: a entrega fica registrada aqui.</p>
+</main>
+<nav th:replace="~{fragmentos :: abasCampo('estoque')}"></nav>
+</body>
+</html>

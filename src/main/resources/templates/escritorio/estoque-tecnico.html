@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Estoque de ' + ${estoque.tecnicoNome})}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('estoque')}"></header>
+<main class="conteudo" style="max-width:860px">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/escritorio/estoque}">← Estoque</a></p>
+    <h1 th:text="'Com ' + ${estoque.tecnicoNome}">Com técnico</h1>
+    <p class="suave">Itens sob responsabilidade do técnico agora.</p>
+
+    <div class="grade grade-2-iguais">
+        <section class="cartao">
+            <h2>Equipamentos</h2>
+            <ul class="lista" th:unless="${estoque.equipamentos.isEmpty()}">
+                <li th:each="e : ${estoque.equipamentos}">
+                    <a class="mono" th:href="@{/escritorio/estoque/equipamentos/{s}(s=${e.numeroSerie})}" th:text="${e.numeroSerie}"></a>
+                    <span class="suave" th:text="${e.tipoItem}"></span>
+                </li>
+            </ul>
+            <p class="vazio" th:if="${estoque.equipamentos.isEmpty()}">Nenhum equipamento.</p>
+        </section>
+        <section class="cartao">
+            <h2>Materiais</h2>
+            <ul class="lista" th:unless="${estoque.materiais.isEmpty()}">
+                <li th:each="m : ${estoque.materiais}">
+                    <span th:text="${m.nome}"></span>
+                    <strong class="num" th:text="${@fmt.numero(m.quantidade)} + ' ' + ${m.unidade}"></strong>
+                </li>
+            </ul>
+            <p class="vazio" th:if="${estoque.materiais.isEmpty()}">Nenhum material.</p>
+        </section>
+    </div>
+
+    <details class="acao" style="margin-top:1rem">
+        <summary>Registrar devolução ao almoxarifado</summary>
+        <div>
+            <form th:action="@{/escritorio/estoque/devolucao}" method="post">
+                <input type="hidden" name="tecnicoId" th:value="${estoque.tecnicoId}">
+                <div class="campo-form">
+                    <label>Equipamentos devolvidos</label>
+                    <textarea name="numerosSerie" placeholder="Um número de série por linha"></textarea>
+                </div>
+                <div class="linha-form">
+                    <div class="campo-form">
+                        <label for="d-mat">Material</label>
+                        <select id="d-mat" name="materialId">
+                            <option value="">Nenhum</option>
+                            <option th:each="m : ${estoque.materiais}" th:value="${m.tipoItemId}" th:text="${m.nome}"></option>
+                        </select>
+                    </div>
+                    <div class="campo-form">
+                        <label for="d-qtd">Quantidade</label>
+                        <input id="d-qtd" name="quantidade" type="number" min="0.01" step="0.01">
+                    </div>
+                </div>
+                <button class="botao" type="submit">Registrar devolução</button>
+            </form>
+        </div>
+    </details>
+</main>
+</body>
+</html>

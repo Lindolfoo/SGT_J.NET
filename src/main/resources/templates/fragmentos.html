@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
+    <title th:text="${titulo} + ' · SGT J.NET'">SGT J.NET</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- Barra superior do escritório -->
+<header th:fragment="topo(ativo)" class="topo">
+    <div class="topo-interno">
+        <a class="marca" th:href="@{/escritorio}"><img th:src="@{/favicon.svg}" alt=""> SGT J.NET</a>
+        <nav class="menu">
+            <a th:href="@{/escritorio}" th:classappend="${ativo == 'painel'} ? 'ativo'">Painel</a>
+            <a th:href="@{/escritorio/ordens}" th:classappend="${ativo == 'ordens'} ? 'ativo'">Ordens</a>
+            <a th:href="@{/escritorio/clientes}" th:classappend="${ativo == 'clientes'} ? 'ativo'">Clientes</a>
+            <a th:href="@{/escritorio/tecnicos}" th:classappend="${ativo == 'tecnicos'} ? 'ativo'">Técnicos</a>
+            <a th:href="@{/escritorio/estoque}" th:classappend="${ativo == 'estoque'} ? 'ativo'">Estoque</a>
+        </nav>
+        <div class="usuario">
+            <span class="nome" sec:authentication="principal.nome">Nome</span>
+            <form th:action="@{/sair}" method="post"><button type="submit">Sair</button></form>
+        </div>
+    </div>
+</header>
+
+<!-- Telas do técnico: cabeçalho e abas embaixo -->
+<header th:fragment="topoCampo(titulo)" class="topo-campo">
+    <a class="marca" th:href="@{/campo}"><img th:src="@{/favicon.svg}" alt=""> <span th:text="${titulo}">SGT</span></a>
+    <span class="pequeno" style="color:#c7d2fe" sec:authentication="principal.nome">Técnico</span>
+</header>
+
+<nav th:fragment="abasCampo(ativo)" class="abas">
+    <a th:href="@{/campo/agenda}" th:classappend="${ativo == 'agenda'} ? 'ativo'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        Agenda
+    </a>
+    <a th:href="@{/campo/estoque}" th:classappend="${ativo == 'estoque'} ? 'ativo'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        Meu estoque
+    </a>
+    <form th:action="@{/sair}" method="post">
+        <button type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Sair
+        </button>
+    </form>
+</nav>
+
+<!-- Mensagens de sucesso e erro após uma ação -->
+<div th:fragment="mensagens" th:remove="tag">
+    <div class="aviso sucesso" th:if="${sucesso}" role="status">✓ <span th:text="${sucesso}"></span></div>
+    <div class="aviso erro" th:if="${erro}" role="alert">! <span th:text="${erro}"></span></div>
+</div>
+
+<span th:fragment="status(s)" class="badge" th:classappend="'s-' + ${s.name()}" th:text="${s.rotulo}">Status</span>
+
+<span th:fragment="avatar(nome)" class="avatar"
+      th:text="${#strings.toUpperCase(#strings.substring(nome, 0, 1))}">A</span>
+
+</body>
+</html>
