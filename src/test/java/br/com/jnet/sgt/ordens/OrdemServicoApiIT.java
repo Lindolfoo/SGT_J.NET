@@ -1,15 +1,8 @@
 package br.com.jnet.sgt.ordens;
 
-import br.com.jnet.sgt.TestcontainersConfig;
-import com.jayway.jsonpath.JsonPath;
+import br.com.jnet.sgt.ApiITBase;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
 
@@ -20,16 +13,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Fluxo completo contra um PostgreSQL real (Testcontainers), com migrações Flyway e JWT. */
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(TestcontainersConfig.class)
-class OrdemServicoApiIT {
-
-    @Autowired MockMvc mvc;
+class OrdemServicoApiIT extends ApiITBase {
 
     @Test
     void fluxoDoEscritorioAoTecnico() throws Exception {
-        String admin = login("admin@jnet.local", "admin123");
+        String admin = loginAdmin();
         String hoje = LocalDate.now().toString();
 
         long clienteId = id(chamar(post("/api/clientes"), admin, """
@@ -104,7 +92,7 @@ class OrdemServicoApiIT {
 
     @Test
     void cancelamentoSemMotivoERecusado() throws Exception {
-        String admin = login("admin@jnet.local", "admin123");
+        String admin = loginAdmin();
         long clienteId = id(chamar(post("/api/clientes"), admin, """
                 {"nome":"Pedro","endereco":"Av. Central, 5","telefone":"1190000","plano":"300 Mega"}
                 """));
@@ -124,23 +112,5 @@ class OrdemServicoApiIT {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@jnet.local\",\"senha\":\"errada\"}"))
                 .andExpect(status().isUnauthorized());
-    }
-
-    private String login(String email, String senha) throws Exception {
-        String json = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"%s\",\"senha\":\"%s\"}".formatted(email, senha)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(json, "$.token");
-    }
-
-    private ResultActions chamar(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder req,
-                                 String token, String corpo) throws Exception {
-        return mvc.perform(req.header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON).content(corpo));
-    }
-
-    private static long id(ResultActions r) throws Exception {
-        return ((Number) JsonPath.read(r.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
     }
 }

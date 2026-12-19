@@ -10,6 +10,7 @@ import br.com.jnet.sgt.ordens.repositorio.HistoricoStatusRepository;
 import br.com.jnet.sgt.ordens.repositorio.OrdemServicoRepository;
 import br.com.jnet.sgt.ordens.repositorio.OrdemServicoSpecs;
 import br.com.jnet.sgt.ordens.repositorio.TecnicoRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,16 +38,19 @@ public class OrdemServicoService {
     private final UsuarioRepository usuarios;
     private final ClienteService clienteService;
     private final TecnicoService tecnicoService;
+    private final ApplicationEventPublisher eventos;
 
     public OrdemServicoService(OrdemServicoRepository ordens, HistoricoStatusRepository historicos,
                                TecnicoRepository tecnicos, UsuarioRepository usuarios,
-                               ClienteService clienteService, TecnicoService tecnicoService) {
+                               ClienteService clienteService, TecnicoService tecnicoService,
+                               ApplicationEventPublisher eventos) {
         this.ordens = ordens;
         this.historicos = historicos;
         this.tecnicos = tecnicos;
         this.usuarios = usuarios;
         this.clienteService = clienteService;
         this.tecnicoService = tecnicoService;
+        this.eventos = eventos;
     }
 
     public OrdemServicoResponse abrir(AbrirOrdemRequest r, UsuarioAutenticado quem) {
@@ -71,10 +75,16 @@ public class OrdemServicoService {
         OrdemServico ordem = obter(id);
         exigirAcesso(ordem, quem);
         StatusOrdem anterior = ordem.getStatus();
+        if (r.informouItens() && r.status() != StatusOrdem.CONCLUIDA) {
+            throw new RegraNegocioException("Equipamentos e materiais são informados apenas na conclusão da ordem");
+        }
         // TODO Módulo 3: ao concluir, exigir checklist completo e ao menos uma foto.
-        // TODO Módulo 2: ao concluir, dar baixa dos equipamentos e vinculá-los ao cliente.
         ordem.avancarExecucao(r.status());
         registrar(ordem, anterior, quem, r.observacao());
+        if (ordem.getStatus() == StatusOrdem.CONCLUIDA) {
+            eventos.publishEvent(new OrdemConcluidaEvent(ordem, quem.id(),
+                    r.equipamentosInstalados(), r.equipamentosRetirados(), r.materiaisUsados()));
+        }
         return OrdemServicoResponse.de(ordem);
     }
 

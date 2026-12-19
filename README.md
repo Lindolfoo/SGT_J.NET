@@ -11,7 +11,7 @@ A especificação completa está em [docs/especificacao.md](docs/especificacao.m
 | Base (Spring Boot, Flyway, JWT, OpenAPI, Docker, CI) | Pronta |
 | Módulo 1: ordens de serviço e agenda (API REST) | Pronto |
 | Módulo 1: telas Thymeleaf + HTMX | A fazer |
-| Módulo 2: estoque de equipamentos | A fazer |
+| Módulo 2: estoque de equipamentos (API REST) | Pronto |
 | Módulo 3: checklist de instalação | A fazer |
 | Landing page | A fazer |
 
@@ -29,7 +29,7 @@ br.com.jnet.sgt
 ├── comum       exceções e tratamento de erros (RFC 7807)
 ├── config      segurança e OpenAPI
 ├── ordens      Módulo 1: clientes, técnicos, ordens de serviço, histórico de status
-├── estoque     Módulo 2
+├── estoque     Módulo 2: tipos de item, equipamentos, saldos e movimentações
 └── checklist   Módulo 3
 ```
 
@@ -42,6 +42,14 @@ ABERTA ──► AGENDADA ──► EM_ANDAMENTO ──► CONCLUIDA
 ```
 
 Uma ordem concluída não volta a Aberta. A reabertura cria uma nova ordem ligada à anterior (`ordemOrigemId`). Cada mudança de status grava um registro em `historico_status`, com o autor e a data e hora.
+
+### Estoque
+
+- Cada movimentação gera um registro imutável em `movimentacao`. Uma trigger no PostgreSQL recusa `UPDATE` e `DELETE`.
+- Equipamentos têm uma linha cada, com o lugar atual (almoxarifado, técnico ou cliente). Por isso o número de série nunca está em dois lugares ao mesmo tempo.
+- Materiais têm saldo por lugar em `saldo_material`, alterado só junto com uma movimentação. O teste de integração confere que esse saldo é igual ao recalculado a partir das movimentações.
+- `@Version` (lock otimista) em `Equipamento` e `SaldoMaterial`: de duas saídas simultâneas do mesmo item, a segunda recebe HTTP 409. Veja `ConcorrenciaEstoqueIT`.
+- Os módulos se comunicam por evento. Ao concluir uma ordem, o Módulo 1 publica `OrdemConcluidaEvent`, e o estoque dá baixa no que foi instalado, retirado e gasto. O ouvinte é síncrono e roda na mesma transação: se a baixa falhar, a ordem não é concluída.
 
 ## Como rodar
 
@@ -83,6 +91,23 @@ Se as portas 5432 ou 8080 já estiverem em uso, troque-as com `PG_PORT=55432 APP
 | GET | `/api/ordens/minha-agenda?data=` | técnico |
 | GET | `/api/ordens/{id}`, `/api/ordens/{id}/historico` | admin ou técnico da ordem |
 | POST | `/api/ordens/{id}/atribuicao` | admin |
-| POST | `/api/ordens/{id}/status` (Em andamento, Concluída) | admin ou técnico da ordem |
+| POST | `/api/ordens/{id}/status` (Em andamento, Concluída; na conclusão, equipamentos instalados e retirados e materiais usados) | admin ou técnico da ordem |
 | POST | `/api/ordens/{id}/cancelamento` | admin |
 | POST | `/api/ordens/{id}/reabertura` | admin |
+
+## Endpoints do Módulo 2
+
+| Método | Caminho | Quem |
+|---|---|---|
+| POST, PUT | `/api/estoque/tipos-item`, `/api/estoque/tipos-item/{id}` | admin |
+| GET | `/api/estoque/tipos-item` | autenticado |
+| POST | `/api/estoque/entradas` (compra) | admin |
+| POST | `/api/estoque/saidas` (almoxarifado → técnico) | admin |
+| POST | `/api/estoque/devolucoes` (técnico → almoxarifado) | admin |
+| POST | `/api/estoque/retiradas` (cliente → almoxarifado, com estado) | admin |
+| GET | `/api/estoque/saldos`, `/api/estoque/alertas` (abaixo do mínimo) | admin |
+| GET | `/api/estoque/tecnicos/{id}` | admin |
+| GET | `/api/estoque/meu-estoque` | técnico |
+| GET | `/api/estoque/equipamentos?numeroSerie=&local=&estado=&tecnicoId=&clienteId=` | admin |
+| GET | `/api/estoque/equipamentos/{numeroSerie}/movimentacoes` (rastreio) | admin |
+| GET | `/api/estoque/movimentacoes?tipo=&tipoItemId=&tecnicoId=&ordemServicoId=&dataDe=&dataAte=` | admin |
