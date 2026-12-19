@@ -62,6 +62,7 @@ class OrdemServicoApiIT extends ApiITBase {
         chamar(post("/api/ordens/" + ordemId + "/status"), joao, """
                 {"status":"EM_ANDAMENTO","observacao":"No local"}
                 """).andExpect(jsonPath("$.status").value("EM_ANDAMENTO"));
+        prepararConclusao(ordemId, joao);
         chamar(post("/api/ordens/" + ordemId + "/status"), joao, """
                 {"status":"CONCLUIDA"}
                 """).andExpect(jsonPath("$.status").value("CONCLUIDA"));

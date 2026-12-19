@@ -7,6 +7,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -48,6 +49,11 @@ public class TratadorDeErros {
     @ExceptionHandler(BadCredentialsException.class)
     ProblemDetail credenciaisInvalidas(BadCredentialsException e) {
         return problema(HttpStatus.UNAUTHORIZED, "Não autorizado", "E-mail ou senha inválidos");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail arquivoGrande(MaxUploadSizeExceededException e) {
+        return problema(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo grande demais", "O arquivo pode ter no máximo 15 MB");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
