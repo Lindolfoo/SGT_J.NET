@@ -15,11 +15,22 @@ import java.util.Set;
  * CONCLUIDA e CANCELADA são finais: reabrir gera uma nova ordem ligada à anterior.
  */
 public enum StatusOrdem {
-    ABERTA,
-    AGENDADA,
-    EM_ANDAMENTO,
-    CONCLUIDA,
-    CANCELADA;
+    ABERTA("Aberta"),
+    AGENDADA("Agendada"),
+    EM_ANDAMENTO("Em andamento"),
+    CONCLUIDA("Concluída"),
+    CANCELADA("Cancelada");
+
+    private final String rotulo;
+
+    StatusOrdem(String rotulo) {
+        this.rotulo = rotulo;
+    }
+
+    /** Nome para exibir nas telas. */
+    public String getRotulo() {
+        return rotulo;
+    }
 
     public Set<StatusOrdem> proximosPermitidos() {
         return switch (this) {
