@@ -29,7 +29,7 @@ O trabalho passa por três pessoas, e cada uma tem a própria tela:
 | Telas do escritório e do técnico (Thymeleaf + HTMX) | Pronto |
 | Módulo 2: estoque de equipamentos (API REST) | Pronto |
 | Módulo 3: checklist de instalação e fotos (API REST) | Pronto |
-| Landing page | A fazer |
+| Landing page de vendas (HTML + Tailwind, em [`landing/`](landing/README.md)) | Pronta; falta configurar o contato e publicar |
 
 ## Tecnologias
 
