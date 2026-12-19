@@ -7,6 +7,8 @@ import br.com.jnet.sgt.auth.UsuarioRepository;
 import br.com.jnet.sgt.ordens.dominio.*;
 import br.com.jnet.sgt.ordens.dto.AlterarStatusRequest;
 import br.com.jnet.sgt.ordens.dto.CancelarOrdemRequest;
+import br.com.jnet.sgt.ordens.dto.MaterialUsado;
+import br.com.jnet.sgt.comum.RegraNegocioException;
 import br.com.jnet.sgt.ordens.repositorio.HistoricoStatusRepository;
 import br.com.jnet.sgt.ordens.repositorio.OrdemServicoRepository;
 import br.com.jnet.sgt.ordens.repositorio.TecnicoRepository;
@@ -20,10 +22,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,6 +45,7 @@ class OrdemServicoServiceTest {
     @Mock UsuarioRepository usuarios;
     @Mock ClienteService clienteService;
     @Mock TecnicoService tecnicoService;
+    @Mock ApplicationEventPublisher eventos;
     @InjectMocks OrdemServicoService service;
 
     private static final long USUARIO_TECNICO = 10L;
@@ -89,6 +95,30 @@ class OrdemServicoServiceTest {
         var admin = new UsuarioAutenticado(OUTRO_USUARIO, Perfil.ADMIN);
         service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.EM_ANDAMENTO, null), admin);
         assertThat(ordem.getStatus()).isEqualTo(StatusOrdem.EM_ANDAMENTO);
+    }
+
+    @Test
+    void conclusaoPublicaEventoComItensParaBaixaNoEstoque() {
+        var quem = new UsuarioAutenticado(USUARIO_TECNICO, Perfil.TECNICO);
+        service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.EM_ANDAMENTO, null), quem);
+        verifyNoInteractions(eventos);
+
+        service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.CONCLUIDA, null,
+                List.of("ONU123"), List.of(), List.of(new MaterialUsado(5L, new BigDecimal("30")))), quem);
+
+        ArgumentCaptor<OrdemConcluidaEvent> captor = ArgumentCaptor.forClass(OrdemConcluidaEvent.class);
+        verify(eventos).publishEvent(captor.capture());
+        assertThat(captor.getValue().ordem()).isSameAs(ordem);
+        assertThat(captor.getValue().equipamentosInstalados()).containsExactly("ONU123");
+        assertThat(captor.getValue().materiaisUsados()).hasSize(1);
+    }
+
+    @Test
+    void itensSoPodemSerInformadosNaConclusao() {
+        var quem = new UsuarioAutenticado(USUARIO_TECNICO, Perfil.TECNICO);
+        assertThatThrownBy(() -> service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.EM_ANDAMENTO, null,
+                List.of("ONU123"), List.of(), List.of()), quem))
+                .isInstanceOf(RegraNegocioException.class);
     }
 
     @Test
