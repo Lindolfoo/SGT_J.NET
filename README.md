@@ -101,7 +101,7 @@ SPRING_PROFILES_ACTIVE=demo docker compose --profile app up --build
    - `PUT /api/ordens/3/checklist` completa o checklist;
    - `POST /api/ordens/3/status` com `{"status":"CONCLUIDA","equipamentosInstalados":["ONU-DEMO-02"]}` conclui a ordem.
 
-Para ver os arquivos das fotos, o console do MinIO fica em http://localhost:9001 (usuário `sgt`, senha `sgt-minio-dev`).
+As fotos ficam no MinIO e são vistas pela API (passo 3). A imagem do MinIO usada não tem console web.
 
 ## Testes
 

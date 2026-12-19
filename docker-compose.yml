@@ -18,6 +18,7 @@ services:
 
   # Armazenamento compatível com S3 para as fotos do checklist (Módulo 3)
   # A MinIO deixou de publicar imagens no Docker Hub; esta é a última imagem pública (Bitnami legacy).
+  # Ela não inclui o console web: as fotos são vistas pela API (GET /api/ordens/{id}/fotos/{fotoId}/arquivo).
   minio:
     image: bitnamilegacy/minio:2025.7.23
     environment:
@@ -25,7 +26,6 @@ services:
       MINIO_ROOT_PASSWORD: sgt-minio-dev
     ports:
       - "${MINIO_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - miniodata:/bitnami/minio/data
     healthcheck:
