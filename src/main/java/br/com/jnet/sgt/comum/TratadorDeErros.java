@@ -9,13 +9,14 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Converte exceções em respostas RFC 7807 (application/problem+json). */
-@RestControllerAdvice
+@RestControllerAdvice(annotations = RestController.class)
 public class TratadorDeErros {
 
     @ExceptionHandler(RegraNegocioException.class)
