@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Minha agenda')}"></head>
+<body class="campo">
+<header th:replace="~{fragmentos :: topoCampo('Minha agenda')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+
+    <div class="navegacao-dia">
+        <a class="botao secundario" th:href="@{/campo/agenda(data=${dia.minusDays(1)})}" aria-label="Dia anterior">‹</a>
+        <div class="dia">
+            <strong th:text="${@fmt.diaRelativo(dia)}">Hoje</strong>
+            <span class="suave pequeno" th:text="${@fmt.diaPorExtenso(dia)}"></span>
+        </div>
+        <a class="botao secundario" th:href="@{/campo/agenda(data=${dia.plusDays(1)})}" aria-label="Próximo dia">›</a>
+    </div>
+
+    <p class="suave" th:unless="${ordens.isEmpty()}"
+       th:text="${ordens.size()} + (${ordens.size() == 1} ? ' atendimento' : ' atendimentos') + ' · ' + ${feitas} + ' concluído(s)'"></p>
+
+    <a class="os-cartao" th:each="o : ${ordens}" th:classappend="${o.status.name()}" th:href="@{/campo/ordens/{id}(id=${o.id})}">
+        <div class="topo-os">
+            <span class="periodo" th:text="${o.periodo.rotulo}">Manhã</span>
+            <span th:replace="~{fragmentos :: status(${o.status})}"></span>
+        </div>
+        <div class="cliente" th:text="${o.clienteNome}">Cliente</div>
+        <div class="endereco" th:text="${o.clienteEndereco}">Endereço</div>
+        <div class="pequeno" style="margin-top:.35rem"><strong th:text="${o.tipo.rotulo}"></strong>
+            <span class="suave" th:if="${o.descricao}" th:text="' · ' + ${o.descricao}"></span></div>
+    </a>
+
+    <div class="cartao vazio" th:if="${ordens.isEmpty()}">
+        <p style="font-size:2rem;margin:0">☕</p>
+        <p>Nenhum atendimento para este dia.</p>
+    </div>
+</main>
+<nav th:replace="~{fragmentos :: abasCampo('agenda')}"></nav>
+</body>
+</html>
