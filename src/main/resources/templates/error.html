@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ops')}"></head>
+<body>
+<main class="tela-login">
+    <div class="caixa-login" style="text-align:center">
+        <p style="font-size:2.5rem;margin:0" th:text="${status == 403} ? '🔒' : (${status == 404} ? '🔎' : '⚠️')">⚠️</p>
+        <h1 th:text="${status == 403} ? 'Sem acesso a esta página' : (${status == 404} ? 'Página não encontrada' : 'Algo deu errado')">Algo deu errado</h1>
+        <p class="suave" th:text="${status == 403} ? 'Esta área é de outro perfil de usuário.' : (${status == 404} ? 'O endereço pode ter mudado.' : 'Tente de novo em instantes.')"></p>
+        <a class="botao grande" th:href="@{/}">Voltar ao início</a>
+    </div>
+</main>
+</body>
+</html>

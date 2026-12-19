@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Ordem #' + ${o.id})}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('ordens')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/escritorio/ordens}">← Ordens</a></p>
+
+    <div class="cabecalho-pagina">
+        <div>
+            <h1><span th:text="${o.tipo.rotulo}">Instalação</span> <span class="suave" th:text="'#' + ${o.id}"></span></h1>
+            <span th:replace="~{fragmentos :: status(${o.status})}"></span>
+            <span class="suave pequeno" th:if="${o.ordemOrigemId}">
+                · reabertura da <a th:href="@{/escritorio/ordens/{id}(id=${o.ordemOrigemId})}" th:text="'OS #' + ${o.ordemOrigemId}"></a></span>
+        </div>
+    </div>
+
+    <div class="grade grade-2">
+        <div>
+            <section class="cartao">
+                <h2>Cliente</h2>
+                <dl class="dados">
+                    <dt>Nome</dt><dd><a th:href="@{/escritorio/clientes/{id}(id=${o.clienteId})}" th:text="${o.clienteNome}"></a></dd>
+                    <dt>Endereço</dt><dd><a th:with="link=${@fmt.linkMapa(o.clienteEndereco)}" th:href="${link}" target="_blank" rel="noopener" th:text="${o.clienteEndereco}"></a></dd>
+                    <dt>Telefone</dt><dd><a th:with="link=${@fmt.linkTelefone(o.clienteTelefone)}" th:href="${link}" th:text="${o.clienteTelefone}"></a></dd>
+                    <dt>Técnico</dt><dd th:text="${o.tecnicoNome} ?: 'ainda não definido'"></dd>
+                    <dt>Agendada</dt>
+                    <dd th:text="${o.dataAgendada} ? ${@fmt.diaRelativo(o.dataAgendada)} + ' · ' + ${o.periodo.rotulo} : '—'"></dd>
+                    <dt th:if="${o.descricao}">Descrição</dt><dd th:if="${o.descricao}" th:text="${o.descricao}"></dd>
+                    <dt th:if="${o.motivoCancelamento}">Motivo do cancelamento</dt>
+                    <dd th:if="${o.motivoCancelamento}" th:text="${o.motivoCancelamento}"></dd>
+                </dl>
+            </section>
+
+            <section class="cartao" th:if="${checklist}">
+                <div class="cartao-titulo">
+                    <h2>Checklist do atendimento</h2>
+                    <span class="badge" th:classappend="${checklist.podeConcluir} ? 'ok'"
+                          th:text="${checklist.podeConcluir} ? 'Completo' : 'Em preenchimento'"></span>
+                </div>
+                <ul class="lista">
+                    <li th:each="i : ${checklist.itens}">
+                        <span th:text="${i.descricao}">Item</span>
+                        <span th:text="${i.marcado} ? '✅' : (${i.obrigatorio} ? '⬜ pendente' : '⬜ opcional')"
+                              th:class="${i.marcado} ? '' : 'suave pequeno'"></span>
+                    </li>
+                </ul>
+                <dl class="dados" style="margin-top:.75rem">
+                    <dt>Sinal óptico</dt>
+                    <dd>
+                        <span th:if="${checklist.sinalOpticoDbm == null}" class="suave">não informado</span>
+                        <span th:if="${checklist.sinalOpticoDbm != null}" class="badge"
+                              th:classappend="${checklist.sinalForaDaFaixa} ? 'alerta' : 'ok'"
+                              th:text="${@fmt.numero(checklist.sinalOpticoDbm)} + ' dBm'"></span>
+                        <span class="suave pequeno" th:text="'(aceito de ' + ${@fmt.numero(checklist.faixaMinimaDbm)} + ' a ' + ${@fmt.numero(checklist.faixaMaximaDbm)} + ')'"></span>
+                    </dd>
+                    <dt>Velocidade</dt>
+                    <dd th:text="${checklist.velocidadeMbps} ? ${@fmt.numero(checklist.velocidadeMbps)} + ' Mbps' : 'não informada'"></dd>
+                    <dt>Confirmado por</dt><dd th:text="${checklist.nomeCliente} ?: '—'"></dd>
+                </dl>
+                <div class="pendencias falta" th:unless="${checklist.pendencias.isEmpty()}">
+                    <strong>Falta para concluir:</strong>
+                    <ul><li th:each="p : ${checklist.pendencias}" th:text="${p}"></li></ul>
+                </div>
+            </section>
+
+            <section class="cartao" th:if="${fotos != null}">
+                <h2>Fotos <span class="suave" th:text="'(' + ${fotos.size()} + ')'"></span></h2>
+                <div class="galeria" th:unless="${fotos.isEmpty()}">
+                    <figure th:each="f : ${fotos}">
+                        <a th:href="@{/fotos/{o}/{f}(o=${o.id},f=${f.id})}" target="_blank">
+                            <img th:src="@{/fotos/{o}/{f}(o=${o.id},f=${f.id})}" loading="lazy" th:alt="${f.tipo.rotulo}">
+                        </a>
+                        <figcaption th:text="${f.tipo.rotulo}"></figcaption>
+                    </figure>
+                </div>
+                <p class="vazio" th:if="${fotos.isEmpty()}">Nenhuma foto enviada ainda.</p>
+            </section>
+
+            <section class="cartao" th:if="${movimentacoes != null and !movimentacoes.isEmpty()}">
+                <h2>Equipamentos e materiais</h2>
+                <ul class="lista">
+                    <li th:each="m : ${movimentacoes}">
+                        <div>
+                            <strong th:text="${m.item}">Item</strong>
+                            <a class="mono" th:if="${m.numeroSerie}" th:href="@{/escritorio/estoque/equipamentos/{s}(s=${m.numeroSerie})}" th:text="${m.numeroSerie}"></a>
+                            <div class="suave pequeno" th:text="${m.tipo.rotulo} + ': ' + ${m.origem} + ' → ' + ${m.destino}"></div>
+                        </div>
+                        <span class="num" th:text="${m.numeroSerie} ? '' : ${@fmt.numero(m.quantidade)}"></span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <aside>
+            <section class="cartao" th:if="${o.status.name() == 'ABERTA' or o.status.name() == 'AGENDADA'}">
+                <h2 th:text="${o.status.name() == 'ABERTA'} ? 'Agendar' : 'Reagendar'">Agendar</h2>
+                <form th:action="@{/escritorio/ordens/{id}/atribuir(id=${o.id})}" method="post">
+                    <div class="campo-form">
+                        <label for="tecnicoId">Técnico</label>
+                        <select id="tecnicoId" name="tecnicoId" required>
+                            <option value="">Escolha…</option>
+                            <option th:each="t : ${tecnicos}" th:value="${t.id}" th:text="${t.nome}" th:selected="${o.tecnicoId == t.id}"></option>
+                        </select>
+                    </div>
+                    <div class="linha-form">
+                        <div class="campo-form">
+                            <label for="data">Dia</label>
+                            <input id="data" name="data" type="date" required
+                                   th:min="${@fmt.hoje()}" th:value="${o.dataAgendada} ?: ${@fmt.hoje()}">
+                        </div>
+                        <div class="campo-form">
+                            <label for="periodo">Período</label>
+                            <select id="periodo" name="periodo" required>
+                                <option th:each="p : ${periodos}" th:value="${p}" th:text="${p.rotulo}" th:selected="${o.periodo == p}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="botao" style="width:100%" type="submit">Salvar agendamento</button>
+                </form>
+            </section>
+
+            <section class="cartao" th:if="${o.status.name() == 'CONCLUIDA'}">
+                <h2>Problema depois da visita?</h2>
+                <p class="suave pequeno">Uma ordem concluída não volta atrás. Reabrir cria uma nova ordem ligada a esta.</p>
+                <form th:action="@{/escritorio/ordens/{id}/reabrir(id=${o.id})}" method="post">
+                    <button class="botao secundario" style="width:100%" type="submit">Reabrir como nova ordem</button>
+                </form>
+            </section>
+
+            <details class="acao" th:unless="${o.status.isFinal()}">
+                <summary>Cancelar ordem</summary>
+                <div>
+                    <form th:action="@{/escritorio/ordens/{id}/cancelar(id=${o.id})}" method="post">
+                        <div class="campo-form">
+                            <label for="motivo">Motivo (obrigatório)</label>
+                            <textarea id="motivo" name="motivo" required maxlength="500"></textarea>
+                        </div>
+                        <button class="botao perigo" style="width:100%" type="submit">Confirmar cancelamento</button>
+                    </form>
+                </div>
+            </details>
+
+            <section class="cartao" style="margin-top:1rem">
+                <h2>Histórico</h2>
+                <ol class="linha-tempo">
+                    <li th:each="h : ${historico}">
+                        <strong th:text="${h.statusNovo.rotulo}">Status</strong>
+                        <div class="quando" th:text="${@fmt.dataHora(h.alteradoEm)} + ' · ' + ${h.alteradoPor}"></div>
+                        <div class="pequeno" th:if="${h.observacao}" th:text="${h.observacao}"></div>
+                    </li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

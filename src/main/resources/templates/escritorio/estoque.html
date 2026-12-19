@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Estoque')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('estoque')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <div class="cabecalho-pagina">
+        <h1>Estoque</h1>
+        <form th:action="@{/escritorio/estoque}" method="get" style="display:flex;gap:.5rem">
+            <input name="serie" th:value="${serie}" placeholder="Buscar nº de série…" aria-label="Número de série" style="width:220px">
+            <button class="botao secundario" type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <section class="cartao" th:if="${serie}">
+        <h2 th:text="'Resultado para “' + ${serie} + '”'"></h2>
+        <ul class="lista" th:unless="${encontrados.isEmpty()}">
+            <li th:each="e : ${encontrados}">
+                <span><a class="mono" th:href="@{/escritorio/estoque/equipamentos/{s}(s=${e.numeroSerie})}" th:text="${e.numeroSerie}"></a>
+                    <span class="suave" th:text="' · ' + ${e.tipoItem}"></span></span>
+                <span class="pequeno" th:text="${e.local.rotulo} + (${e.tecnicoNome} ? ': ' + ${e.tecnicoNome} : '') + (${e.clienteNome} ? ': ' + ${e.clienteNome} : '')"></span>
+            </li>
+        </ul>
+        <p class="vazio" th:if="${encontrados.isEmpty()}">Nenhum equipamento com esse número.</p>
+    </section>
+
+    <div class="grade grade-2">
+        <div>
+            <section class="cartao">
+                <h2>Saldos</h2>
+                <div class="tabela-rolagem">
+                    <table>
+                        <thead><tr><th>Item</th><th class="num">Almoxarifado</th><th></th><th class="num">Com técnicos</th><th class="num">Mínimo</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${saldos}">
+                            <td><strong th:text="${s.nome}"></strong>
+                                <div class="suave pequeno" th:text="${s.categoria.name() == 'EQUIPAMENTO'} ? 'por número de série' : 'por quantidade (' + ${s.unidade} + ')'"></div></td>
+                            <td class="num"><strong th:text="${@fmt.numero(s.almoxarifado)}"></strong>
+                                <span class="badge alerta" th:if="${s.abaixoDoMinimo}">baixo</span></td>
+                            <td style="width:120px">
+                                <div class="barra" th:classappend="${s.abaixoDoMinimo} ? 'baixa'">
+                                    <span th:style="'width:' + ${s.estoqueMinimo.signum() > 0 ? (s.almoxarifado.doubleValue() / (s.estoqueMinimo.doubleValue() * 2) * 100 > 100 ? 100 : s.almoxarifado.doubleValue() / (s.estoqueMinimo.doubleValue() * 2) * 100) : 100} + '%'"></span>
+                                </div>
+                            </td>
+                            <td class="num" th:text="${@fmt.numero(s.comTecnicos)}"></td>
+                            <td class="num suave" th:text="${@fmt.numero(s.estoqueMinimo)}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vazio" th:if="${saldos.isEmpty()}">Cadastre os itens ao lado para começar.</p>
+            </section>
+
+            <section class="cartao">
+                <h2>Últimas movimentações</h2>
+                <ul class="lista" th:unless="${recentes.isEmpty()}">
+                    <li th:each="m : ${recentes}">
+                        <div>
+                            <strong th:text="${m.item}"></strong>
+                            <a class="mono" th:if="${m.numeroSerie}" th:href="@{/escritorio/estoque/equipamentos/{s}(s=${m.numeroSerie})}" th:text="${m.numeroSerie}"></a>
+                            <span th:unless="${m.numeroSerie}" th:text="'× ' + ${@fmt.numero(m.quantidade)}"></span>
+                            <div class="suave pequeno" th:text="${m.tipo.rotulo} + ': ' + ${m.origem} + ' → ' + ${m.destino}"></div>
+                        </div>
+                        <div class="suave pequeno" style="text-align:right" th:text="${@fmt.dataHora(m.criadoEm)} + ' · ' + ${m.usuario}"></div>
+                    </li>
+                </ul>
+                <p class="vazio" th:if="${recentes.isEmpty()}">Nenhuma movimentação ainda.</p>
+            </section>
+        </div>
+
+        <aside>
+            <details class="acao" open>
+                <summary>Entregar ao técnico</summary>
+                <div>
+                    <form th:action="@{/escritorio/estoque/saida}" method="post">
+                        <div class="campo-form">
+                            <label for="s-tec">Técnico</label>
+                            <select id="s-tec" name="tecnicoId" required>
+                                <option value="">Escolha…</option>
+                                <option th:each="t : ${tecnicos}" th:value="${t.id}" th:text="${t.nome}"></option>
+                            </select>
+                        </div>
+                        <div class="campo-form">
+                            <label for="s-ser">Equipamentos (nº de série)</label>
+                            <textarea id="s-ser" name="numerosSerie" placeholder="Um por linha. Pode usar o leitor de código de barras."></textarea>
+                        </div>
+                        <div class="linha-form">
+                            <div class="campo-form">
+                                <label for="s-mat">Material</label>
+                                <select id="s-mat" name="materialId">
+                                    <option value="">Nenhum</option>
+                                    <option th:each="t : ${tipos}" th:if="${t.categoria.name() == 'MATERIAL'}" th:value="${t.id}" th:text="${t.nome}"></option>
+                                </select>
+                            </div>
+                            <div class="campo-form">
+                                <label for="s-qtd">Quantidade</label>
+                                <input id="s-qtd" name="quantidade" type="number" min="0.01" step="0.01">
+                            </div>
+                        </div>
+                        <button class="botao" style="width:100%" type="submit">Registrar saída</button>
+                    </form>
+                </div>
+            </details>
+
+            <details class="acao">
+                <summary>Entrada (compra)</summary>
+                <div>
+                    <form th:action="@{/escritorio/estoque/entrada}" method="post">
+                        <div class="campo-form">
+                            <label for="e-tipo">Item</label>
+                            <select id="e-tipo" name="tipoItemId" required>
+                                <option th:each="t : ${tipos}" th:value="${t.id}"
+                                        th:text="${t.nome} + (${t.categoria.name() == 'EQUIPAMENTO'} ? ' (nº de série)' : ' (' + ${t.unidade} + ')')"></option>
+                            </select>
+                        </div>
+                        <div class="campo-form">
+                            <label for="e-ser">Números de série <span class="suave">(equipamentos)</span></label>
+                            <textarea id="e-ser" name="numerosSerie" placeholder="Um por linha"></textarea>
+                        </div>
+                        <div class="campo-form">
+                            <label for="e-qtd">Quantidade <span class="suave">(materiais)</span></label>
+                            <input id="e-qtd" name="quantidade" type="number" min="0.01" step="0.01">
+                        </div>
+                        <div class="campo-form">
+                            <label for="e-obs">Observação</label>
+                            <input id="e-obs" name="observacao" maxlength="500" placeholder="Ex.: NF 1234">
+                        </div>
+                        <button class="botao" style="width:100%" type="submit">Registrar entrada</button>
+                    </form>
+                </div>
+            </details>
+
+            <details class="acao">
+                <summary>Cadastrar novo item</summary>
+                <div>
+                    <form th:action="@{/escritorio/estoque/tipos}" method="post">
+                        <div class="campo-form"><label for="t-nome">Nome</label><input id="t-nome" name="nome" required maxlength="80" placeholder="Ex.: ONU GPON"></div>
+                        <div class="linha-form">
+                            <div class="campo-form">
+                                <label for="t-cat">Controle</label>
+                                <select id="t-cat" name="categoria">
+                                    <option value="EQUIPAMENTO">Por nº de série</option>
+                                    <option value="MATERIAL">Por quantidade</option>
+                                </select>
+                            </div>
+                            <div class="campo-form">
+                                <label for="t-un">Unidade</label>
+                                <select id="t-un" name="unidade">
+                                    <option value="UN">Unidade</option>
+                                    <option value="M">Metro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="campo-form"><label for="t-min">Estoque mínimo</label><input id="t-min" name="estoqueMinimo" type="number" min="0" step="0.01" value="0" required>
+                            <div class="dica">Abaixo disso, o painel avisa para repor.</div></div>
+                        <button class="botao secundario" style="width:100%" type="submit">Cadastrar item</button>
+                    </form>
+                </div>
+            </details>
+
+            <section class="cartao" style="margin-top:1rem">
+                <h2>Estoque por técnico</h2>
+                <ul class="lista">
+                    <li th:each="t : ${tecnicos}">
+                        <span th:text="${t.nome}"></span>
+                        <a class="botao secundario pequeno" th:href="@{/escritorio/estoque/tecnicos/{id}(id=${t.id})}">Ver</a>
+                    </li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

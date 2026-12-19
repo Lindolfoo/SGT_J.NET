@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Nova ordem')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('ordens')}"></header>
+<main class="conteudo" style="max-width:720px">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <p><a th:href="@{/escritorio/ordens}">← Ordens</a></p>
+    <h1>Nova ordem de serviço</h1>
+    <p class="suave">Passo 1 de 2: diga para quem é e o que precisa ser feito. Em seguida você escolhe o técnico e a data.</p>
+
+    <form class="cartao" th:action="@{/escritorio/ordens}" method="post">
+        <div class="campo-form">
+            <label for="clienteId">Cliente</label>
+            <select id="clienteId" name="clienteId" required>
+                <option value="">Escolha o cliente…</option>
+                <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${clienteId == c.id}"
+                        th:text="${c.nome} + ' — ' + ${c.endereco}"></option>
+            </select>
+            <div class="dica">Cliente novo? <a th:href="@{/escritorio/clientes}">Cadastre aqui</a> e volte.</div>
+        </div>
+        <div class="campo-form">
+            <label>Tipo de serviço</label>
+            <div class="linha-form">
+                <label class="item-check" th:each="t, i : ${tipos}">
+                    <input type="radio" name="tipo" th:value="${t}" required th:checked="${i.first}">
+                    <span th:text="${t.rotulo}">Tipo</span>
+                </label>
+            </div>
+        </div>
+        <div class="campo-form">
+            <label for="descricao">O que o cliente relatou / observações</label>
+            <textarea id="descricao" name="descricao" maxlength="1000" placeholder="Ex.: instalação do plano 600 Mega; cliente prefere após as 14h"></textarea>
+        </div>
+        <button class="botao grande" type="submit">Abrir ordem</button>
+    </form>
+</main>
+</body>
+</html>

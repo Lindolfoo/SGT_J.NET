@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Técnicos')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('tecnicos')}"></header>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <div class="cabecalho-pagina"><h1>Técnicos</h1></div>
+    <div class="grade grade-2">
+        <section class="cartao">
+            <ul class="lista" th:unless="${tecnicos.isEmpty()}">
+                <li th:each="t : ${tecnicos}">
+                    <div style="display:flex;gap:.75rem;align-items:center">
+                        <span th:replace="~{fragmentos :: avatar(${t.nome})}"></span>
+                        <div>
+                            <strong th:text="${t.nome}">Nome</strong>
+                            <span class="badge" th:unless="${t.ativo}">Inativo</span>
+                            <div class="suave pequeno" th:text="${t.email} + ' · ' + ${t.telefone}"></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end">
+                        <a class="botao secundario pequeno" th:href="@{/escritorio/ordens(tecnicoId=${t.id})}">Ordens</a>
+                        <a class="botao secundario pequeno" th:href="@{/escritorio/estoque/tecnicos/{id}(id=${t.id})}">Estoque</a>
+                        <form th:action="@{/escritorio/tecnicos/{id}/ativo(id=${t.id})}" method="post" style="margin:0">
+                            <button class="botao secundario pequeno" type="submit" th:text="${t.ativo} ? 'Desativar' : 'Reativar'"></button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+            <p class="vazio" th:if="${tecnicos.isEmpty()}">Nenhum técnico cadastrado.</p>
+        </section>
+        <aside class="cartao">
+            <h2>Novo técnico</h2>
+            <p class="suave pequeno">O técnico entra no sistema pelo celular com este e-mail e senha.</p>
+            <form th:action="@{/escritorio/tecnicos}" method="post">
+                <div class="campo-form"><label for="n">Nome</label><input id="n" name="nome" required maxlength="120"></div>
+                <div class="campo-form"><label for="t">Telefone</label><input id="t" name="telefone" type="tel" required maxlength="30"></div>
+                <div class="campo-form"><label for="e">E-mail de acesso</label><input id="e" name="email" type="email" required maxlength="160"></div>
+                <div class="campo-form"><label for="s">Senha inicial</label><input id="s" name="senha" type="password" required minlength="8" maxlength="72">
+                    <div class="dica">Pelo menos 8 caracteres.</div></div>
+                <button class="botao" style="width:100%" type="submit">Cadastrar técnico</button>
+            </form>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

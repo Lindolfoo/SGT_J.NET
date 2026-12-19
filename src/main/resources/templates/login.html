@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Entrar')}"></head>
+<body>
+<main class="tela-login">
+    <div class="caixa-login">
+        <div class="marca"><img th:src="@{/favicon.svg}" alt=""> SGT J.NET</div>
+        <p class="suave" style="text-align:center">Ordens de serviço, estoque e checklist da equipe técnica</p>
+
+        <div class="aviso erro" th:if="${param.error}">E-mail ou senha incorretos.</div>
+        <div class="aviso info" th:if="${param.saiu}">Você saiu do sistema.</div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="campo-form">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+            </div>
+            <div class="campo-form">
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="botao grande" type="submit">Entrar</button>
+        </form>
+
+        <div class="demo" th:if="${demo}">
+            <strong>Ambiente de demonstração</strong> (dados fictícios)<br>
+            Escritório: <code>admin@jnet.local</code> / <code>admin123</code><br>
+            Técnico: <code>joao@jnet.local</code> / <code>tecnico123</code>
+        </div>
+    </div>
+</main>
+</body>
+</html>
