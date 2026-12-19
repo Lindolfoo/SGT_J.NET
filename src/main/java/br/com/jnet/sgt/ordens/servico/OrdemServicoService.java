@@ -39,11 +39,12 @@ public class OrdemServicoService {
     private final ClienteService clienteService;
     private final TecnicoService tecnicoService;
     private final ApplicationEventPublisher eventos;
+    private final List<RequisitoConclusao> requisitosConclusao;
 
     public OrdemServicoService(OrdemServicoRepository ordens, HistoricoStatusRepository historicos,
                                TecnicoRepository tecnicos, UsuarioRepository usuarios,
                                ClienteService clienteService, TecnicoService tecnicoService,
-                               ApplicationEventPublisher eventos) {
+                               ApplicationEventPublisher eventos, List<RequisitoConclusao> requisitosConclusao) {
         this.ordens = ordens;
         this.historicos = historicos;
         this.tecnicos = tecnicos;
@@ -51,6 +52,7 @@ public class OrdemServicoService {
         this.clienteService = clienteService;
         this.tecnicoService = tecnicoService;
         this.eventos = eventos;
+        this.requisitosConclusao = List.copyOf(requisitosConclusao);
     }
 
     public OrdemServicoResponse abrir(AbrirOrdemRequest r, UsuarioAutenticado quem) {
@@ -78,7 +80,9 @@ public class OrdemServicoService {
         if (r.informouItens() && r.status() != StatusOrdem.CONCLUIDA) {
             throw new RegraNegocioException("Equipamentos e materiais são informados apenas na conclusão da ordem");
         }
-        // TODO Módulo 3: ao concluir, exigir checklist completo e ao menos uma foto.
+        if (r.status() == StatusOrdem.CONCLUIDA && anterior.podeIrPara(StatusOrdem.CONCLUIDA)) {
+            requisitosConclusao.forEach(requisito -> requisito.verificar(ordem));
+        }
         ordem.avancarExecucao(r.status());
         registrar(ordem, anterior, quem, r.observacao());
         if (ordem.getStatus() == StatusOrdem.CONCLUIDA) {
