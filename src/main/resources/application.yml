@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: sgt
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sgt}
+    username: ${DB_USER:sgt}
+    password: ${DB_PASSWORD:sgt}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    # Em produção, defina JWT_SECRET com pelo menos 32 caracteres.
+    secret: ${JWT_SECRET:dev-secret-troque-em-producao-0123456789}
+    expiracao: ${JWT_EXPIRACAO:PT12H}
+  admin-inicial:
+    # Criado na primeira subida se não existir nenhum administrador.
+    nome: ${ADMIN_NOME:Administrador}
+    email: ${ADMIN_EMAIL:admin@jnet.local}
+    senha: ${ADMIN_SENHA:admin123}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
