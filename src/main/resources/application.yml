@@ -13,12 +13,27 @@ spring:
       hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
 
 app:
   jwt:
     # Em produção, defina JWT_SECRET com pelo menos 32 caracteres.
     secret: ${JWT_SECRET:dev-secret-troque-em-producao-0123456789}
     expiracao: ${JWT_EXPIRACAO:PT12H}
+  armazenamento:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    regiao: ${S3_REGIAO:us-east-1}
+    bucket: ${S3_BUCKET:sgt-fotos}
+    access-key: ${S3_ACCESS_KEY:sgt}
+    secret-key: ${S3_SECRET_KEY:sgt-minio-dev}
+  fotos:
+    # Fotos são reduzidas para caber neste tamanho e regravadas em JPEG.
+    lado-maximo-px: 1600
+    qualidade-jpeg: 0.8
+    maximo-por-ordem: 20
   admin-inicial:
     # Criado na primeira subida se não existir nenhum administrador.
     nome: ${ADMIN_NOME:Administrador}

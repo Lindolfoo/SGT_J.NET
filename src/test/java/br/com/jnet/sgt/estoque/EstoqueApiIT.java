@@ -88,6 +88,8 @@ class EstoqueApiIT extends ApiITBase {
                 {"status":"EM_ANDAMENTO"}
                 """).andExpect(status().isOk());
 
+        prepararConclusao(ordem, carlos);
+
         // Equipamento que não está com o técnico: a conclusão inteira é desfeita
         chamar(post("/api/ordens/" + ordem + "/status"), carlos, """
                 {"status":"CONCLUIDA","equipamentosInstalados":["ONU-003"],

@@ -14,12 +14,12 @@ import br.com.jnet.sgt.ordens.repositorio.OrdemServicoRepository;
 import br.com.jnet.sgt.ordens.repositorio.TecnicoRepository;
 import br.com.jnet.sgt.ordens.servico.ClienteService;
 import br.com.jnet.sgt.ordens.servico.OrdemServicoService;
+import br.com.jnet.sgt.ordens.servico.RequisitoConclusao;
 import br.com.jnet.sgt.ordens.servico.TecnicoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -46,7 +46,8 @@ class OrdemServicoServiceTest {
     @Mock ClienteService clienteService;
     @Mock TecnicoService tecnicoService;
     @Mock ApplicationEventPublisher eventos;
-    @InjectMocks OrdemServicoService service;
+    @Mock RequisitoConclusao checklistCompleto;
+    OrdemServicoService service;
 
     private static final long USUARIO_TECNICO = 10L;
     private static final long OUTRO_USUARIO = 20L;
@@ -55,6 +56,8 @@ class OrdemServicoServiceTest {
 
     @BeforeEach
     void setUp() {
+        service = new OrdemServicoService(ordens, historicos, tecnicos, usuarios, clienteService, tecnicoService,
+                eventos, List.of(checklistCompleto));
         Usuario usuario = new Usuario("João", "joao@jnet.local", "hash", Perfil.TECNICO);
         ReflectionTestUtils.setField(usuario, "id", USUARIO_TECNICO);
         Tecnico tecnico = new Tecnico("João", "11988880000", usuario);
@@ -111,6 +114,18 @@ class OrdemServicoServiceTest {
         assertThat(captor.getValue().ordem()).isSameAs(ordem);
         assertThat(captor.getValue().equipamentosInstalados()).containsExactly("ONU123");
         assertThat(captor.getValue().materiaisUsados()).hasSize(1);
+    }
+
+    @Test
+    void requisitoNaoAtendidoImpedeConclusao() {
+        var quem = new UsuarioAutenticado(USUARIO_TECNICO, Perfil.TECNICO);
+        service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.EM_ANDAMENTO, null), quem);
+        doThrow(new RegraNegocioException("Checklist incompleto")).when(checklistCompleto).verificar(ordem);
+
+        assertThatThrownBy(() -> service.alterarStatus(1L, new AlterarStatusRequest(StatusOrdem.CONCLUIDA, null), quem))
+                .hasMessage("Checklist incompleto");
+        assertThat(ordem.getStatus()).isEqualTo(StatusOrdem.EM_ANDAMENTO);
+        verifyNoInteractions(eventos);
     }
 
     @Test
