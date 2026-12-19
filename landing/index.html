@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SGT J.NET · Gestão da equipe técnica para provedores de internet</title>
+    <meta name="description" content="Ordens de serviço, estoque de ONUs e roteadores e checklist de instalação com fotos, num só sistema. O escritório distribui, o técnico registra pelo celular e você acompanha em tempo real.">
+    <meta name="theme-color" content="#0b1324">
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="SGT J.NET · Sua equipe técnica organizada, do chamado à instalação">
+    <meta property="og:description" content="Ordens de serviço, estoque de equipamentos e checklist com fotos para provedores de internet por fibra.">
+    <meta property="og:image" content="img/compartilhar.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="img/painel.webp" fetchpriority="high">
+    <link rel="stylesheet" href="css/site.css">
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+    <script src="js/site.js" defer></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+
+<!-- Cabeçalho -->
+<header id="topo" class="fixed inset-x-0 top-0 z-50 transition-colors duration-300">
+    <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5" aria-label="Principal">
+        <a href="#" class="flex items-center gap-2.5 font-extrabold tracking-tight text-white">
+            <img src="img/logo.svg" alt="" width="32" height="32"> SGT J.NET
+        </a>
+        <div class="ml-6 hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+            <a href="#modulos" class="hover:text-white">Módulos</a>
+            <a href="#como-funciona" class="hover:text-white">Como funciona</a>
+            <a href="#comparativo" class="hover:text-white">Por que mudar</a>
+            <a href="#duvidas" class="hover:text-white">Dúvidas</a>
+        </div>
+        <a href="#contato" class="botao-principal ml-auto !px-4 !py-2.5 text-sm">Agendar demonstração</a>
+    </nav>
+</header>
+
+<main>
+    <!-- 1. Abertura -->
+    <section class="fundo-escuro relative overflow-hidden bg-marinho pt-28 pb-20 text-white lg:pt-36 lg:pb-28">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute -top-40 -left-32 h-[32rem] w-[32rem] rounded-full bg-cyan-500/25 blur-[120px]"></div>
+            <div class="absolute top-1/3 -right-40 h-[36rem] w-[36rem] rounded-full bg-blue-600/30 blur-[140px]"></div>
+            <svg class="absolute inset-0 h-full w-full opacity-[.07]" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grade" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0v48" fill="none" stroke="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#grade)"/></svg>
+        </div>
+
+        <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-[1fr_1.15fr]">
+            <div>
+                <span class="rotulo rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 !tracking-wider">
+                    <span class="h-1.5 w-1.5 rounded-full bg-cyan-300"></span> Para provedores de internet por fibra
+                </span>
+                <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+                    Sua equipe técnica organizada, <span class="texto-gradiente">do chamado à instalação.</span>
+                </h1>
+                <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+                    Ordens de serviço, estoque de ONUs e roteadores e checklist com fotos num só sistema.
+                    O escritório distribui, o técnico registra pelo celular e você acompanha tudo na hora.
+                </p>
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a href="#contato" class="botao-principal">
+                        Agendar demonstração
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <a href="#como-funciona" class="botao-contorno">Ver como funciona</a>
+                </div>
+                <ul class="mt-8 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+                    <li class="flex items-center gap-2"><svg class="h-5 w-5 flex-none text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>Sem instalar aplicativo</li>
+                    <li class="flex items-center gap-2"><svg class="h-5 w-5 flex-none text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>Funciona em qualquer celular</li>
+                    <li class="flex items-center gap-2"><svg class="h-5 w-5 flex-none text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>Cada ONU rastreada pelo nº de série</li>
+                    <li class="flex items-center gap-2"><svg class="h-5 w-5 flex-none text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>Fotos do serviço fora do WhatsApp</li>
+                </ul>
+            </div>
+
+            <div class="relative pb-10 lg:pb-0">
+                <div class="navegador">
+                    <div class="navegador-barra"><i></i><i></i><i></i><span>sgt.jnet / painel</span></div>
+                    <img src="img/painel.webp" width="1440" height="900" alt="Painel do escritório com a agenda do dia por técnico, ordens aguardando e alertas" fetchpriority="high">
+                </div>
+                <div class="celular absolute -bottom-4 -right-2 w-[34%] max-w-[210px] sm:-right-6 lg:-bottom-10 lg:-right-10">
+                    <img src="img/celular-agenda.webp" width="600" height="1298" alt="Agenda do técnico no celular">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Faixa de recursos -->
+    <section aria-label="Recursos" class="overflow-hidden border-y border-slate-200 bg-white py-5">
+        <div class="faixa text-sm font-semibold whitespace-nowrap text-slate-500">
+            <span>● ONU rastreada por número de série</span><span>● Agenda do dia por técnico</span><span>● Checklist por tipo de serviço</span><span>● Fotos da CTO e da instalação</span><span>● Sinal óptico em dBm</span><span>● Baixa automática de estoque</span><span>● Histórico completo por cliente</span><span>● Alerta de estoque mínimo</span>
+            <span aria-hidden="true">● ONU rastreada por número de série</span><span aria-hidden="true">● Agenda do dia por técnico</span><span aria-hidden="true">● Checklist por tipo de serviço</span><span aria-hidden="true">● Fotos da CTO e da instalação</span><span aria-hidden="true">● Sinal óptico em dBm</span><span aria-hidden="true">● Baixa automática de estoque</span><span aria-hidden="true">● Histórico completo por cliente</span><span aria-hidden="true">● Alerta de estoque mínimo</span>
+        </div>
+    </section>
+
+    <!-- 2. O problema -->
+    <section class="py-20 lg:py-28">
+        <div class="mx-auto max-w-7xl px-5">
+            <div class="anima mx-auto max-w-2xl text-center">
+                <span class="rotulo">O problema</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">O provedor cresceu. O controle ficou no caderno.</h2>
+                <p class="mt-4 text-lg text-slate-600">Quando a equipe técnica trabalha no improviso, o prejuízo aparece em retrabalho, equipamento perdido e cliente esperando.</p>
+            </div>
+            <div class="mt-14 grid gap-6 md:grid-cols-3">
+                <article class="cartao anima">
+                    <div class="icone-recurso !bg-red-50 !text-red-600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg></div>
+                    <h3 class="mt-5 text-lg font-bold text-slate-900">Ordens no caderno</h3>
+                    <p class="mt-2 text-slate-600">Ninguém sabe ao certo quem vai a qual cliente, em que horário, nem o que já foi feito. O histórico do cliente se perde a cada troca de folha.</p>
+                </article>
+                <article class="cartao anima">
+                    <div class="icone-recurso !bg-amber-50 !text-amber-600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+                    <h3 class="mt-5 text-lg font-bold text-slate-900">Estoque que some</h3>
+                    <p class="mt-2 text-slate-600">ONUs e roteadores saem do almoxarifado e ninguém sabe se estão com o técnico, instalados ou perdidos. Cabo e conector acabam sem aviso.</p>
+                </article>
+                <article class="cartao anima">
+                    <div class="icone-recurso !bg-emerald-50 !text-emerald-600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2.1-5.4A8.5 8.5 0 1121 11.5z"/></svg></div>
+                    <h3 class="mt-5 text-lg font-bold text-slate-900">Fotos perdidas no WhatsApp</h3>
+                    <p class="mt-2 text-slate-600">A foto da CTO e a medição de sinal ficam espalhadas em conversas. Quando o cliente reclama, não há como provar que o serviço foi bem feito.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Os três módulos -->
+    <section id="modulos" class="bg-white py-20 lg:py-28">
+        <div class="mx-auto max-w-7xl px-5">
+            <div class="anima mx-auto max-w-2xl text-center">
+                <span class="rotulo">Três módulos, um sistema</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Tudo o que acontece entre o chamado e a instalação</h2>
+            </div>
+
+            <!-- Módulo 1 -->
+            <div class="mt-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class="anima">
+                    <div class="icone-recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></div>
+                    <h3 class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Ordens de serviço e agenda dos técnicos</h3>
+                    <p class="mt-3 text-lg text-slate-600">O escritório abre a ordem, escolhe técnico, dia e período, e acompanha o dia inteiro num painel. Cada técnico vê só a própria agenda no celular.</p>
+                    <ul class="mt-6 space-y-3 text-slate-700">
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Instalação, manutenção, troca de equipamento, mudança de endereço e retirada</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Histórico de quem mudou cada status, e quando</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Histórico completo de atendimentos por cliente</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Cancelamento exige motivo; reabertura vira nova ordem ligada à anterior</li>
+                    </ul>
+                </div>
+                <div class="anima navegador">
+                    <div class="navegador-barra"><i></i><i></i><i></i><span>sgt.jnet / ordens</span></div>
+                    <img src="img/ordem.webp" width="1440" height="900" loading="lazy" alt="Ordem concluída com checklist, sinal óptico e histórico">
+                </div>
+            </div>
+
+            <!-- Módulo 2 -->
+            <div class="mt-24 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class="anima navegador lg:order-first order-last">
+                    <div class="navegador-barra"><i></i><i></i><i></i><span>sgt.jnet / estoque</span></div>
+                    <img src="img/estoque.webp" width="1440" height="900" loading="lazy" alt="Estoque com saldos por item e alerta de estoque baixo">
+                </div>
+                <div class="anima">
+                    <div class="icone-recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+                    <h3 class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Estoque de equipamentos</h3>
+                    <p class="mt-3 text-lg text-slate-600">Cada ONU e roteador rastreado pelo número de série: no almoxarifado, com qual técnico ou instalado em qual cliente. Sem planilha.</p>
+                    <ul class="mt-6 space-y-3 text-slate-700">
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Baixa automática quando o técnico conclui a ordem</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Cabo drop, conectores e esticadores controlados por quantidade</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Alerta de estoque mínimo antes de faltar</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Toda movimentação registrada para sempre: quem, quando, de onde, para onde</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Módulo 3 -->
+            <div class="mt-24 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class="anima">
+                    <div class="icone-recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 6.5l1.5 1.5L14 5.5M10 12.5l1.5 1.5L14 11.5M11 18h2"/></svg></div>
+                    <h3 class="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">Checklist de instalação pelo celular</h3>
+                    <p class="mt-3 text-lg text-slate-600">Ao terminar o serviço, o técnico preenche o checklist, mede o sinal e tira as fotos. O escritório vê o resultado na hora, e a ordem só fecha quando está tudo completo.</p>
+                    <ul class="mt-6 space-y-3 text-slate-700">
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Itens diferentes para cada tipo de serviço, configuráveis</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Sinal óptico fora da faixa gera alerta para o escritório</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Fotos da CTO, do ponto e do equipamento, comprimidas para economizar dados</li>
+                        <li class="flex gap-3"><span class="mt-1 h-5 w-5 flex-none rounded-full bg-cyan-100 text-center text-xs leading-5 font-bold text-cyan-700">✓</span>Nome do cliente confirmando o atendimento</li>
+                    </ul>
+                </div>
+                <div class="anima flex justify-center gap-5">
+                    <div class="celular w-[46%] max-w-[260px]"><img src="img/celular-ordem.webp" width="600" height="1298" loading="lazy" alt="Ordem no celular com atalhos de rota, ligação e WhatsApp"></div>
+                    <div class="celular mt-12 w-[46%] max-w-[260px]"><img src="img/celular-checklist.webp" width="600" height="1298" loading="lazy" alt="Checklist de instalação no celular"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Como funciona -->
+    <section id="como-funciona" class="fundo-escuro relative overflow-hidden bg-marinho py-20 text-white lg:py-28">
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-cyan-500/20 blur-[120px]"></div>
+        <div class="relative mx-auto max-w-7xl px-5">
+            <div class="anima mx-auto max-w-2xl text-center">
+                <span class="rotulo">Como funciona</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Três passos, cada um na tela certa</h2>
+            </div>
+            <ol class="mt-14 grid gap-6 md:grid-cols-3">
+                <li class="anima rounded-2xl border border-white/10 bg-white/[.04] p-7">
+                    <span class="texto-gradiente text-5xl font-extrabold">1</span>
+                    <h3 class="mt-4 text-xl font-bold">O escritório abre a ordem</h3>
+                    <p class="mt-2 text-slate-300">Cadastra o cliente, diz o que precisa ser feito e escolhe técnico, dia e período. Em poucos cliques, pelo computador.</p>
+                </li>
+                <li class="anima rounded-2xl border border-white/10 bg-white/[.04] p-7">
+                    <span class="texto-gradiente text-5xl font-extrabold">2</span>
+                    <h3 class="mt-4 text-xl font-bold">O técnico executa e registra</h3>
+                    <p class="mt-2 text-slate-300">Vê a agenda no celular, abre a rota, faz o checklist, mede o sinal, tira as fotos e informa o que instalou e gastou.</p>
+                </li>
+                <li class="anima rounded-2xl border border-white/10 bg-white/[.04] p-7">
+                    <span class="texto-gradiente text-5xl font-extrabold">3</span>
+                    <h3 class="mt-4 text-xl font-bold">O gestor acompanha</h3>
+                    <p class="mt-2 text-slate-300">Tudo aparece na hora no painel: ordens do dia, sinal fora da faixa, estoque baixo e o histórico de cada cliente.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Comparativo -->
+    <section id="comparativo" class="py-20 lg:py-28">
+        <div class="mx-auto max-w-5xl px-5">
+            <div class="anima mx-auto max-w-2xl text-center">
+                <span class="rotulo">Por que mudar</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Do improviso para o controle</h2>
+            </div>
+            <div class="anima mt-12 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <table class="w-full text-left text-sm sm:text-base">
+                    <thead>
+                        <tr class="border-b border-slate-200">
+                            <th scope="col" class="p-4 font-semibold text-slate-500 sm:p-5"><span class="sr-only">Recurso</span></th>
+                            <th scope="col" class="p-4 text-center font-semibold text-slate-500 sm:p-5">Caderno, planilha e WhatsApp</th>
+                            <th scope="col" class="bg-marinho p-4 text-center font-bold text-white sm:p-5">SGT J.NET</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Agenda de cada técnico</th><td class="p-4 text-center text-slate-400 sm:p-5">Recado e ligação</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">No celular, atualizada</td></tr>
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Onde está cada ONU</th><td class="p-4 text-center text-slate-400 sm:p-5">Ninguém sabe</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">Pelo número de série</td></tr>
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Prova do serviço feito</th><td class="p-4 text-center text-slate-400 sm:p-5">Foto perdida na conversa</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">Checklist, fotos e sinal</td></tr>
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Baixa de material</th><td class="p-4 text-center text-slate-400 sm:p-5">Manual, quando lembram</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">Automática na conclusão</td></tr>
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Histórico do cliente</th><td class="p-4 text-center text-slate-400 sm:p-5">Espalhado</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">Numa tela só</td></tr>
+                        <tr><th scope="row" class="p-4 font-medium text-slate-800 sm:p-5">Sinal óptico ruim</th><td class="p-4 text-center text-slate-400 sm:p-5">Descoberto na reclamação</td><td class="bg-slate-50 p-4 text-center font-semibold text-cyan-700 sm:p-5">Alerta na hora</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Resultados: apenas números reais do piloto. Edite quando houver dados. -->
+    <section id="resultados" class="bg-white py-20">
+        <div class="anima mx-auto max-w-4xl px-5 text-center">
+            <span class="rotulo">Resultados</span>
+            <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Piloto em andamento na J.NET</h2>
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">O sistema está sendo usado no dia a dia de um provedor de verdade. Os números do piloto, como ordens registradas e tempo economizado, aparecem aqui assim que forem medidos.</p>
+            <!--
+            Quando houver números reais, troque o parágrafo acima por algo assim:
+            <div class="mt-10 grid gap-6 sm:grid-cols-3">
+                <div class="cartao"><p class="texto-gradiente text-4xl font-extrabold">000</p><p class="mt-1 text-slate-600">ordens registradas</p></div>
+                ...
+            </div>
+            -->
+        </div>
+    </section>
+
+    <!-- Dúvidas -->
+    <section id="duvidas" class="py-20 lg:py-28">
+        <div class="mx-auto max-w-3xl px-5">
+            <div class="anima text-center">
+                <span class="rotulo">Dúvidas</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Perguntas frequentes</h2>
+            </div>
+            <div class="anima mt-12 space-y-3">
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Precisa instalar aplicativo no celular do técnico?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Não. O sistema abre no navegador de qualquer celular, Android ou iPhone. É só entrar com e-mail e senha.</p>
+                </details>
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Funciona em área sem sinal?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Nesta primeira versão, o celular precisa de internet para salvar o checklist e as fotos. O modo sem conexão está nos planos.</p>
+                </details>
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Substitui meu sistema de gestão (ERP)?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Não. O SGT J.NET cuida da operação técnica: ordens, estoque e checklist. Financeiro, cobrança e notas fiscais continuam no sistema que você já usa. A integração com outros sistemas está nos planos.</p>
+                </details>
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Meus dados ficam seguros?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Cada pessoa tem o próprio login e vê só o que é do seu perfil: o técnico enxerga apenas as próprias ordens. As senhas são guardadas criptografadas e o histórico de estoque não pode ser alterado nem apagado.</p>
+                </details>
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Quanto custa?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Os planos estão sendo definidos junto com os primeiros provedores. Fale com a gente para conhecer o sistema e conversar sobre o seu caso.</p>
+                </details>
+                <details class="pergunta cartao !p-0">
+                    <summary class="flex items-center justify-between gap-4 p-5 font-semibold text-slate-900">Posso ver funcionando antes?<span class="sinal text-2xl text-cyan-600" aria-hidden="true">+</span></summary>
+                    <p class="px-5 pb-5 text-slate-600">Sim. Agende uma demonstração: mostramos o caminho completo, do escritório abrindo a ordem ao técnico concluindo pelo celular.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Contato -->
+    <section id="contato" class="fundo-escuro relative overflow-hidden bg-marinho py-20 text-white lg:py-28">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-40 -bottom-40 h-[30rem] w-[30rem] rounded-full bg-blue-600/30 blur-[130px]"></div>
+        <div class="relative mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-2 lg:items-center">
+            <div class="anima">
+                <span class="rotulo">Demonstração gratuita</span>
+                <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Pronto para organizar sua equipe técnica?</h2>
+                <p class="mt-4 text-lg text-slate-300">Conte um pouco sobre o seu provedor. A gente responde pelo WhatsApp e marca uma demonstração no horário que for melhor para você.</p>
+            </div>
+            <form id="form-contato" class="anima rounded-2xl bg-white p-6 text-slate-800 shadow-2xl sm:p-8" novalidate>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label for="f-nome" class="mb-1 block text-sm font-semibold">Seu nome</label>
+                        <input id="f-nome" name="nome" required autocomplete="name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-sinal focus:outline-2 focus:outline-blue-200">
+                    </div>
+                    <div>
+                        <label for="f-provedor" class="mb-1 block text-sm font-semibold">Nome do provedor</label>
+                        <input id="f-provedor" name="provedor" required autocomplete="organization" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-sinal focus:outline-2 focus:outline-blue-200">
+                    </div>
+                    <div>
+                        <label for="f-cidade" class="mb-1 block text-sm font-semibold">Cidade</label>
+                        <input id="f-cidade" name="cidade" autocomplete="address-level2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-sinal focus:outline-2 focus:outline-blue-200">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="f-tecnicos" class="mb-1 block text-sm font-semibold">Quantos técnicos em campo?</label>
+                        <select id="f-tecnicos" name="tecnicos" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 focus:border-sinal focus:outline-2 focus:outline-blue-200">
+                            <option>1 a 3</option><option>4 a 10</option><option>11 a 30</option><option>Mais de 30</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="botao-principal mt-6 w-full">Quero uma demonstração</button>
+                <p id="form-aviso" class="mt-3 text-center text-sm text-slate-500" role="status">Você será levado ao WhatsApp com a mensagem pronta.</p>
+            </form>
+        </div>
+    </section>
+</main>
+
+<!-- 7. Rodapé -->
+<footer class="bg-[#070d1a] py-12 text-sm text-slate-400">
+    <div class="mx-auto flex max-w-7xl flex-col gap-8 px-5 md:flex-row md:items-start md:justify-between">
+        <div class="max-w-xs">
+            <a href="#" class="flex items-center gap-2.5 font-extrabold text-white"><img src="img/logo.svg" alt="" width="28" height="28" loading="lazy"> SGT J.NET</a>
+            <p class="mt-3">Gestão da equipe técnica para provedores de internet por fibra.</p>
+        </div>
+        <nav aria-label="Rodapé" class="grid grid-cols-2 gap-x-12 gap-y-2">
+            <a href="#modulos" class="hover:text-white">Módulos</a>
+            <a href="#como-funciona" class="hover:text-white">Como funciona</a>
+            <a href="#comparativo" class="hover:text-white">Por que mudar</a>
+            <a href="#duvidas" class="hover:text-white">Dúvidas</a>
+            <a href="#contato" class="hover:text-white">Contato</a>
+            <a id="link-github" href="https://github.com/Lindolfoo" class="hover:text-white" rel="noopener">GitHub</a>
+        </nav>
+    </div>
+    <div class="mx-auto mt-10 max-w-7xl border-t border-white/10 px-5 pt-6 text-xs text-slate-400">
+        © <span id="ano">2026</span> SGT J.NET · Desenvolvido por Henrique Rodrigues Lindolfo · Telas com dados fictícios.
+    </div>
+</footer>
+
+<!-- Botão flutuante de WhatsApp (aparece quando o número está configurado em js/site.js) -->
+<a id="whatsapp-flutuante" href="#contato" aria-label="Falar no WhatsApp"
+   class="fixed right-5 bottom-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/20 transition hover:scale-105">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-2-1.2 7.4 7.4 0 01-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c.6.3 1.1.4 1.5.5a3.6 3.6 0 001.7.1 2.8 2.8 0 001.8-1.3 2.3 2.3 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+</a>
+</body>
+</html>

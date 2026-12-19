@@ -1,0 +1,60 @@
+/* Fonte do CSS da landing. Gere css/site.css com o Tailwind (veja landing/README.md). */
+@import "tailwindcss";
+@source "../index.html";
+@source "../js/site.js";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", sans-serif;
+  --color-marinho: #0b1324;
+  --color-marinho-2: #111c33;
+  --color-fibra: #22d3ee;
+  --color-sinal: #2563eb;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@layer components {
+  /* Texto com o gradiente da marca (ciano → azul, a "luz na fibra") */
+  .texto-gradiente { background: linear-gradient(135deg, #67e8f9, #60a5fa 60%, #818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .rotulo { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0891b2; }
+  .fundo-escuro .rotulo { color: #67e8f9; }
+
+  .botao-principal { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .9rem; padding: .9rem 1.4rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #06b6d4, #2563eb); box-shadow: 0 10px 30px -10px rgba(37, 99, 235, .7); transition: transform .15s, box-shadow .15s; }
+  .botao-principal:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -10px rgba(37, 99, 235, .85); }
+  .botao-contorno { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .9rem; padding: .9rem 1.4rem; font-weight: 600; border: 1px solid rgba(255,255,255,.18); color: #e2e8f0; transition: background .15s; }
+  .botao-contorno:hover { background: rgba(255,255,255,.06); }
+
+  /* Moldura de navegador e de celular para as capturas do sistema */
+  .navegador { border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 40px 80px -30px rgba(2, 6, 23, .6), 0 0 0 1px rgba(148, 163, 184, .25); }
+  .navegador-barra { display: flex; align-items: center; gap: .4rem; padding: .6rem .8rem; background: #e2e8f0; }
+  .navegador-barra i { width: .65rem; height: .65rem; border-radius: 99px; background: #cbd5e1; }
+  .navegador-barra span { margin-left: .75rem; flex: 1; max-width: 18rem; height: 1.2rem; border-radius: .4rem; background: #f8fafc; font-size: .65rem; color: #64748b; display: flex; align-items: center; padding: 0 .5rem; }
+  .celular { border-radius: 2.2rem; padding: .55rem; background: #0f172a; box-shadow: 0 30px 60px -20px rgba(2, 6, 23, .7), 0 0 0 1px rgba(148, 163, 184, .3); }
+  .celular img { border-radius: 1.7rem; }
+
+  .cartao { border-radius: 1.25rem; border: 1px solid #e2e8f0; background: #fff; padding: 1.5rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12); }
+  .icone-recurso { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .9rem; background: linear-gradient(135deg, rgba(34,211,238,.15), rgba(37,99,235,.15)); color: #2563eb; }
+  .icone-recurso svg { width: 1.5rem; height: 1.5rem; }
+}
+
+/* Faixa que desliza com os recursos */
+.faixa { display: flex; width: max-content; gap: 2.5rem; animation: deslizar 40s linear infinite; }
+@keyframes deslizar { to { transform: translateX(-50%); } }
+
+/* Animação leve ao rolar a página (só com JavaScript ativo e sem preferência por menos movimento) */
+.js .anima { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.js .anima.visivel { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .faixa { animation: none; flex-wrap: wrap; width: auto; }
+  .js .anima { opacity: 1; transform: none; transition: none; }
+}
+
+/* Perguntas frequentes */
+details.pergunta summary { list-style: none; cursor: pointer; }
+details.pergunta summary::-webkit-details-marker { display: none; }
+details.pergunta summary .sinal { transition: transform .2s; }
+details.pergunta[open] summary .sinal { transform: rotate(45deg); }
